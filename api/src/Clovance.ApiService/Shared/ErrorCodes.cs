@@ -76,6 +76,7 @@ public static class ErrorCodes
         public const string AccountTypeInvalid = "accounts.accountTypeInvalid";
         public const string AccountOpeningDateRequired = "accounts.account.opening_date.required";
         public const string AccountOpeningDescriptionRequired = "accounts.account.opening_description.required";
+        public const string AccountOpeningBalanceSignInvalid = "accounts.account.opening_balance.sign_invalid";
     }
 
     public static class Transactions

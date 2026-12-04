@@ -29,15 +29,20 @@ public class CreateAccountCommandHandler : IHandler<CreateAccountCommand, Result
             return Result<CreateAccountResult>.Failure(AppErrors.Auth.UserNotAuthenticated());
         }
 
-        var account = await _context.Accounts.AddAsync(
-            Account.Create(command.Name, command.Type, command.Currency, userId), 
-            cancellationToken);
+        var account = Account.Create(command.Name, command.Type, command.Currency, userId);
+
+        if (!account.IsValidOpeningBalance(command.OpeningBalance))
+        {
+            return Result<CreateAccountResult>.Failure(AppErrors.Accounts.OpeningBalanceSignInvalid());
+        }
+
+        await _context.Accounts.AddAsync(account, cancellationToken);
 
         
         var openingTransaction = Transaction.CreateOpeningBalance(
             command.OpeningBalance,
             command.OpeningDescription ?? "Opening Balance",
-            account.Entity.Id.Value,
+            account.Id.Value,
             command.OpeningDate,
             userId);
 
@@ -45,6 +50,6 @@ public class CreateAccountCommandHandler : IHandler<CreateAccountCommand, Result
         
 
         await _context.SaveChangesAsync(cancellationToken);
-        return Result<CreateAccountResult>.Success(new CreateAccountResult(account.Entity.ToDto()));
+        return Result<CreateAccountResult>.Success(new CreateAccountResult(account.ToDto()));
     }
 }

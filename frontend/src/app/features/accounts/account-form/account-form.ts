@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Account } from '../models/account.model';
 import { form, FormField, FormRoot, maxLength, minLength, required } from '@angular/forms/signals';
@@ -139,4 +139,22 @@ export class AccountForm implements OnInit {
       },
     },
   );
+
+  /**
+   * The sign the opening balance must have depends on the account type, so the hint under the
+   * input is contextual instead of baked into the label. Asset accounts accept any sign.
+   */
+  readonly openingBalanceHint = computed(() => {
+    const type = this.accountForm.type().value();
+
+    if (type === 'Loan' || type === 'Mortgage') {
+      return 'accounts.openingBalanceDebtHint';
+    }
+
+    if (type === 'CreditCard') {
+      return 'accounts.openingBalanceCreditCardHint';
+    }
+
+    return null;
+  });
 }
