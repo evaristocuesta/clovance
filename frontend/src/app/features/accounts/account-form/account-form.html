@@ -79,6 +79,9 @@
         [class.border-gray-300]="!accountForm.openingBalance().invalid() || !accountForm.openingBalance().touched()"
         [class.dark:border-red-500]="accountForm.openingBalance().invalid() && accountForm.openingBalance().touched()"
         [class.dark:border-gray-600]="!accountForm.openingBalance().invalid() || !accountForm.openingBalance().touched()">
+      @if (openingBalanceHint(); as hint) {
+      <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{{ t(hint) }}</p>
+      }
       @if (accountForm.openingBalance().touched() && accountForm.openingBalance().errors().length &&
       accountForm.openingBalance().errors()[0].message) {
       <p class="mt-2 text-sm text-red-600 dark:text-red-500">{{ t(accountForm.openingBalance().errors()[0].message!) }}

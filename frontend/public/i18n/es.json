@@ -321,6 +321,9 @@
       },
       "opening_description": {
         "required": "La descripción de apertura es obligatoria."
+      },
+      "opening_balance": {
+        "sign_invalid": "Un préstamo o una hipoteca no puede empezar con un saldo positivo. Introduce la deuda pendiente como un importe negativo."
       }
     },
     "edit": "Modificar",
@@ -360,8 +363,10 @@
     "typePlaceholder": "Selecciona un tipo",
     "typeRequired": "El tipo es obligatorio",
     "openingBalanceDescription": "Saldo inicial",
-    "openingBalanceLabel": "Saldo inicial (negativo para tarjeta de crédito, préstamo o hipoteca)",
-    "openingBalancePlaceholder": "Introduce el saldo inicial (negativo para tarjeta de crédito, préstamo o hipoteca)",
+    "openingBalanceLabel": "Saldo inicial",
+    "openingBalancePlaceholder": "Introduce el saldo inicial",
+    "openingBalanceDebtHint": "Introduce la deuda pendiente como un importe negativo.",
+    "openingBalanceCreditCardHint": "Negativo si debes dinero en la tarjeta, positivo si la tarjeta tiene saldo a tu favor.",
     "openingDateLabel": "Fecha del saldo inicial",
     "openingDatePlaceholder": "Selecciona la fecha del saldo inicial",
     "accountTypeInvalid": "Tipo de cuenta inválido. Por favor, selecciona un tipo de cuenta válido."

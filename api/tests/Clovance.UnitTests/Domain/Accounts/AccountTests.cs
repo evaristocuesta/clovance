@@ -187,4 +187,53 @@ public class AccountTests
         Assert.Null(account.DeletedAt);
         Assert.Equal(userId, account.ModifiedBy);
     }
+
+    [Theory]
+    [InlineData(AccountType.Loan)]
+    [InlineData(AccountType.Mortgage)]
+    public void IsValidOpeningBalance_ForDebtAccounts_RejectsPositiveAmounts(AccountType type)
+    {
+        var account = Account.Create(
+            AccountName.Create("Debt"),
+            type,
+            Currency.Create("EUR"),
+            Guid.CreateVersion7());
+
+        Assert.False(account.IsValidOpeningBalance(0.01m));
+        Assert.False(account.IsValidOpeningBalance(200m));
+    }
+
+    [Theory]
+    [InlineData(AccountType.Loan)]
+    [InlineData(AccountType.Mortgage)]
+    public void IsValidOpeningBalance_ForDebtAccounts_AllowsZeroAndNegativeAmounts(AccountType type)
+    {
+        var account = Account.Create(
+            AccountName.Create("Debt"),
+            type,
+            Currency.Create("EUR"),
+            Guid.CreateVersion7());
+
+        Assert.True(account.IsValidOpeningBalance(0m));
+        Assert.True(account.IsValidOpeningBalance(-20000m));
+    }
+
+    [Theory]
+    [InlineData(AccountType.Checking)]
+    [InlineData(AccountType.Savings)]
+    [InlineData(AccountType.Cash)]
+    [InlineData(AccountType.Investment)]
+    [InlineData(AccountType.CreditCard)]
+    public void IsValidOpeningBalance_ForOtherAccountTypes_AllowsAnySign(AccountType type)
+    {
+        var account = Account.Create(
+            AccountName.Create("Account"),
+            type,
+            Currency.Create("EUR"),
+            Guid.CreateVersion7());
+
+        Assert.True(account.IsValidOpeningBalance(100m));
+        Assert.True(account.IsValidOpeningBalance(0m));
+        Assert.True(account.IsValidOpeningBalance(-100m));
+    }
 }

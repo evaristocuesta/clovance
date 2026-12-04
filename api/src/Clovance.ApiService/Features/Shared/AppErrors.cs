@@ -112,6 +112,11 @@ public static class AppErrors
 
         public static Error InvalidAccount() =>
             CreateBadRequest(ErrorCodes.Accounts.AccountTypeInvalid, "Invalid Account type");
+
+        public static Error OpeningBalanceSignInvalid() =>
+            CreateBadRequest(
+                ErrorCodes.Accounts.AccountOpeningBalanceSignInvalid,
+                "A loan or mortgage opening balance cannot be positive.");
     }
 
     public static class Transactions

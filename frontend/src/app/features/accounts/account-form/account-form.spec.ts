@@ -32,4 +32,24 @@ describe('AccountForm', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('shows the debt hint for loan and mortgage accounts', () => {
+    component.account.update((account) => ({ ...account, type: 'Loan' }));
+    expect(component.openingBalanceHint()).toBe('accounts.openingBalanceDebtHint');
+
+    component.account.update((account) => ({ ...account, type: 'Mortgage' }));
+    expect(component.openingBalanceHint()).toBe('accounts.openingBalanceDebtHint');
+  });
+
+  it('shows the credit card hint for credit cards', () => {
+    component.account.update((account) => ({ ...account, type: 'CreditCard' }));
+
+    expect(component.openingBalanceHint()).toBe('accounts.openingBalanceCreditCardHint');
+  });
+
+  it('shows no hint for asset accounts', () => {
+    component.account.update((account) => ({ ...account, type: 'Checking' }));
+
+    expect(component.openingBalanceHint()).toBeNull();
+  });
 });

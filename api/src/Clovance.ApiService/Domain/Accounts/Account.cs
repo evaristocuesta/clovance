@@ -91,4 +91,13 @@ public sealed class Account : SoftDeletableAuditableEntityBase<AccountId>
     public bool CanBeUsedForFromLoanPayment => IsAsset || Type == AccountType.CreditCard;
 
     public bool CanBeUsedForToLoanPayment => IsLiability;
+
+    /// <summary>
+    /// A loan or mortgage is a debt that gets paid down, so its opening balance must be zero or
+    /// negative. A positive one would be stored as income and would grow every time the debt is
+    /// paid. A credit card is deliberately exempt: a positive balance there is a real credit in
+    /// your favour, and asset accounts can legitimately start overdrawn.
+    /// </summary>
+    public bool IsValidOpeningBalance(decimal amount) =>
+        Type is not (AccountType.Loan or AccountType.Mortgage) || amount <= 0;
 }

@@ -321,6 +321,9 @@
       },
       "opening_description": {
         "required": "Opening description is required."
+      },
+      "opening_balance": {
+        "sign_invalid": "A loan or mortgage cannot start with a positive balance. Enter the outstanding debt as a negative amount."
       }
     },
     "edit": "Edit",
@@ -360,8 +363,10 @@
     "typePlaceholder": "Select a type",
     "typeRequired": "Type is required",
     "openingBalanceDescription": "Opening balance",
-    "openingBalanceLabel": "Opening Balance (negative for credit card, loan, or mortgage)",
-    "openingBalancePlaceholder": "Enter the opening balance (negative for credit card, loan, or mortgage)",
+    "openingBalanceLabel": "Opening Balance",
+    "openingBalancePlaceholder": "Enter the opening balance",
+    "openingBalanceDebtHint": "Enter the outstanding debt as a negative amount.",
+    "openingBalanceCreditCardHint": "Negative if you owe money on the card, positive if the card has credit in your favour.",
     "openingDateLabel": "Opening Balance Date",
     "openingDatePlaceholder": "Select the opening balance date",
     "accountTypeInvalid": "Invalid account type. Please select a valid account type."
