@@ -1,0 +1,30 @@
+name: Build Documentation
+
+# Compiles the docs site on pull requests but never deploys it, so a broken Jekyll
+# build fails the PR instead of the next release. The publish workflow is docs.yml.
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - "docs/**"
+      - ".github/workflows/docs.yml"
+      - ".github/workflows/docs-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-docs:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Build with Jekyll
+      uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+      with:
+        source: ./docs
+        destination: ./_site

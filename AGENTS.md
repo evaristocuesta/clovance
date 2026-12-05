@@ -59,3 +59,4 @@ Read `frontend/.github/copilot-instructions.md` — it is accurate. Non-obvious 
 
 - Two independent workflows with path filters: `.github/workflows/dotnet.yml` (`api/**`) and `angular.yml` (`frontend/**`), each with a `-skip` no-op counterpart. A PR needs both required checks green, so don't break the other stack.
 - Releases: tag via `scripts/publish-version.ps1 -Version X.Y.Z` (PowerShell; validates semver, `-DryRun` available) → triggers `publish-images.yml` → pushes to GHCR. See `docs/DOCKER_PUBLISH.md` and `docs/DOCKER_USAGE.md`.
+- Documentation: the GitHub Pages site is deployed by `.github/workflows/docs.yml` **only from stable `v*` tags** and manual dispatch, never from `main`. Merging docs to `main` therefore does not publish them; pre-release tags are skipped. `docs-check.yml` builds the site on PRs that touch `docs/**`. Keep the README version-agnostic and keep feature screenshots in `docs/images`, which ships from the tag.
