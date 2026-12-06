@@ -218,9 +218,21 @@ public sealed class Transaction : AuditableEntityBase<TransactionId>
 
     public void ChangeType(TransactionType type, Guid modifiedBy)
     {
-        if (type == Type || type == TransactionType.Transfer)
+        if (type == Type)
         {
             return;
+        }
+
+        // Only a misclassified income or expense can be flipped. Every other change would
+        // silently rewrite how the money is classified in reports, and transfers and loan
+        // payments are pair legs that must be updated through their own endpoints.
+        var isIncomeExpenseFlip =
+            (Type == TransactionType.Income && type == TransactionType.Expense)
+            || (Type == TransactionType.Expense && type == TransactionType.Income);
+
+        if (!isIncomeExpenseFlip)
+        {
+            throw new InvalidOperationException($"Transaction type cannot change from '{Type}' to '{type}'.");
         }
 
         Type = type;

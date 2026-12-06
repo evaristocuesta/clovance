@@ -24,8 +24,6 @@ public class UpdateTransactionValidator : AbstractValidator<UpdateTransactionCom
 
         RuleFor(x => x.Transaction.Type)
             .IsInEnum()
-            .WithErrorCode(ErrorCodes.Transactions.TypeInvalid)
-            .Must(x => x != TransactionType.Transfer)
             .WithErrorCode(ErrorCodes.Transactions.TypeInvalid);
 
         RuleFor(x => x.Transaction.AccountId)

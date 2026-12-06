@@ -192,4 +192,77 @@ public class TransactionTests
         Assert.Equal(userId, transaction.ModifiedBy);
         Assert.NotNull(transaction.ModifiedAt);
     }
+
+    [Theory]
+    [InlineData(TransactionType.Income, 100)]
+    [InlineData(TransactionType.Expense, -100)]
+    [InlineData(TransactionType.Transfer, 100)]
+    [InlineData(TransactionType.LoanPayment, 100)]
+    [InlineData(TransactionType.OpeningBalance, 100)]
+    public void ChangeType_WithSameType_IsNoOp(TransactionType type, int amount)
+    {
+        var transaction = CreateTransactionOfType(type, amount);
+
+        transaction.ChangeType(type, Guid.CreateVersion7());
+
+        Assert.Equal(type, transaction.Type);
+        Assert.Equal(amount, transaction.Amount.Value);
+        Assert.Null(transaction.ModifiedBy);
+    }
+
+    [Theory]
+    [InlineData(TransactionType.Income, TransactionType.Expense, 120)]
+    [InlineData(TransactionType.Expense, TransactionType.Income, -120)]
+    public void ChangeType_BetweenIncomeAndExpense_FlipsTypeAndSign(
+        TransactionType stored,
+        TransactionType requested,
+        int amount)
+    {
+        var userId = Guid.CreateVersion7();
+        var transaction = CreateTransactionOfType(stored, amount);
+
+        transaction.ChangeType(requested, userId);
+
+        Assert.Equal(requested, transaction.Type);
+        Assert.Equal(-amount, transaction.Amount.Value);
+        Assert.Equal(userId, transaction.ModifiedBy);
+    }
+
+    [Theory]
+    [InlineData(TransactionType.Income, TransactionType.OpeningBalance)]
+    [InlineData(TransactionType.Income, TransactionType.Transfer)]
+    [InlineData(TransactionType.Income, TransactionType.LoanPayment)]
+    [InlineData(TransactionType.Expense, TransactionType.OpeningBalance)]
+    [InlineData(TransactionType.Expense, TransactionType.Transfer)]
+    [InlineData(TransactionType.Expense, TransactionType.LoanPayment)]
+    [InlineData(TransactionType.OpeningBalance, TransactionType.Income)]
+    [InlineData(TransactionType.OpeningBalance, TransactionType.Expense)]
+    [InlineData(TransactionType.OpeningBalance, TransactionType.Transfer)]
+    [InlineData(TransactionType.OpeningBalance, TransactionType.LoanPayment)]
+    [InlineData(TransactionType.Transfer, TransactionType.Income)]
+    [InlineData(TransactionType.Transfer, TransactionType.Expense)]
+    [InlineData(TransactionType.Transfer, TransactionType.LoanPayment)]
+    [InlineData(TransactionType.Transfer, TransactionType.OpeningBalance)]
+    [InlineData(TransactionType.LoanPayment, TransactionType.Income)]
+    [InlineData(TransactionType.LoanPayment, TransactionType.Expense)]
+    [InlineData(TransactionType.LoanPayment, TransactionType.Transfer)]
+    [InlineData(TransactionType.LoanPayment, TransactionType.OpeningBalance)]
+    public void ChangeType_WithAnyOtherTransition_ThrowsAndLeavesTypeUnchanged(TransactionType stored, TransactionType requested)
+    {
+        var transaction = CreateTransactionOfType(stored, stored == TransactionType.Expense ? -100 : 100);
+
+        var action = () => transaction.ChangeType(requested, Guid.CreateVersion7());
+
+        Assert.Throws<InvalidOperationException>(action);
+        Assert.Equal(stored, transaction.Type);
+    }
+
+    private static Transaction CreateTransactionOfType(TransactionType type, decimal amount) =>
+        Transaction.Create(
+            amount,
+            type,
+            "Transaction",
+            AccountId.New().Value,
+            new DateOnly(2025, 1, 15),
+            Guid.CreateVersion7());
 }
