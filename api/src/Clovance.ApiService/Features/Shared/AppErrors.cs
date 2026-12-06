@@ -123,6 +123,12 @@ public static class AppErrors
     {
         public static Error TransactionNotFound() =>
             CreateNotFound(ErrorCodes.Transactions.TransactionNotFound, "Transaction not found.");
+
+        public static Error TypeInvalid() =>
+            CreateBadRequest(ErrorCodes.Transactions.TypeInvalid, "Transaction type is invalid for this endpoint.");
+
+        public static Error TypeTransitionNotAllowed() =>
+            CreateBadRequest(ErrorCodes.Transactions.TypeTransitionNotAllowed, "Transaction type transition is not allowed.");
     }
 
     private static Error CreateUnauthorized(string code, string description) =>

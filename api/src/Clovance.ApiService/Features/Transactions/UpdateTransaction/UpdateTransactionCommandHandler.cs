@@ -29,6 +29,29 @@ public class UpdateTransactionCommandHandler : IHandler<UpdateTransactionCommand
             return Result<UpdateTransactionResult>.Failure(AppErrors.Transactions.TransactionNotFound());
         }
 
+        // Transfers and loan payments are pairs of rows that must be edited together through
+        // their own endpoints. The generic endpoint only manages standalone rows.
+        if (transaction.Type is TransactionType.Transfer or TransactionType.LoanPayment)
+        {
+            return Result<UpdateTransactionResult>.Failure(AppErrors.Transactions.TypeInvalid());
+        }
+
+        // Same rule for the requested type: this endpoint only accepts standalone rows. The
+        // check lives here rather than in the validator so the client gets the specific code
+        // instead of the generic validation failure.
+        if (command.Transaction.Type is not (TransactionType.Income or TransactionType.Expense or TransactionType.OpeningBalance))
+        {
+            return Result<UpdateTransactionResult>.Failure(AppErrors.Transactions.TypeInvalid());
+        }
+
+        // An opening balance feeds the account balance for every later period, so turning it
+        // into an income or expense (or the reverse) would rewrite the Summary retroactively.
+        if (command.Transaction.Type != transaction.Type
+            && !IsIncomeExpenseFlip(transaction.Type, command.Transaction.Type))
+        {
+            return Result<UpdateTransactionResult>.Failure(AppErrors.Transactions.TypeTransitionNotAllowed());
+        }
+
         var account = await _context
             .Accounts
             .AsNoTracking()
@@ -78,4 +101,8 @@ public class UpdateTransactionCommandHandler : IHandler<UpdateTransactionCommand
 
         return Result<UpdateTransactionResult>.Success(new UpdateTransactionResult(transaction.ToDto()));
     }
+
+    private static bool IsIncomeExpenseFlip(TransactionType stored, TransactionType requested) =>
+        (stored, requested) is (TransactionType.Income, TransactionType.Expense)
+            or (TransactionType.Expense, TransactionType.Income);
 }

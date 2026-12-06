@@ -392,7 +392,8 @@
       }
     },
     "type": {
-      "invalid": "Transaction type is invalid."
+      "invalid": "Transaction type is invalid.",
+      "transition_not_allowed": "An opening balance cannot be turned into an income or expense, or the reverse. Edit the existing transaction instead."
     },
     "amount_sign_type": {
       "mismatch": "The amount sign does not match the transaction type."

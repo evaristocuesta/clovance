@@ -392,7 +392,8 @@
       }
     },
     "type": {
-      "invalid": "El tipo de transacción no es válido."
+      "invalid": "El tipo de transacción no es válido.",
+      "transition_not_allowed": "Un saldo inicial no se puede convertir en un ingreso o gasto, ni al contrario. Modifica la transacción existente."
     },
     "amount_sign_type": {
       "mismatch": "El signo de la cantidad no coincide con el tipo de transacción."

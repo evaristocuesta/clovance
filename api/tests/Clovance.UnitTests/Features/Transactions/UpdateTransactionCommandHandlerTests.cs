@@ -132,4 +132,183 @@ public class UpdateTransactionCommandHandlerTests : TransactionHandlerTestBase
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorCodes.Auth.UserNotAuthenticated, result.Error?.Code);
     }
+
+    [Fact]
+    public async Task HandleAsync_WhenStoredTransactionIsTransfer_ReturnsTypeInvalidAndLeavesPairUntouched()
+    {
+        var userId = Guid.CreateVersion7();
+        var from = CreateAccount("Checking", AccountType.Checking, "EUR", userId);
+        var to = CreateAccount("Savings", AccountType.Savings, "EUR", userId);
+        await Context.Accounts.AddRangeAsync(from, to);
+
+        var pair = CreateTransferPair(from.Id.Value, to.Id.Value, amount: 200m, createdBy: userId);
+        await Context.Transactions.AddRangeAsync(pair.From, pair.To);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Authenticate(userId);
+
+        var result = await _handler.HandleAsync(
+            new UpdateTransactionCommand(pair.From.ToDto(from.Name.Value, from.Currency.Code) with
+            {
+                Type = TransactionType.Expense,
+                Description = "Converted"
+            }),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(ErrorCodes.Transactions.TypeInvalid, result.Error?.Code);
+
+        var storedFrom = await Context.Transactions.SingleAsync(t => t.Id == pair.From.Id, TestContext.Current.CancellationToken);
+        var storedTo = await Context.Transactions.SingleAsync(t => t.Id == pair.To.Id, TestContext.Current.CancellationToken);
+        Assert.Equal(TransactionType.Transfer, storedFrom.Type);
+        Assert.Equal(-200m, storedFrom.Amount.Value);
+        Assert.Equal("Transfer", storedFrom.Description.Value);
+        Assert.Equal(TransactionType.Transfer, storedTo.Type);
+        Assert.Equal(200m, storedTo.Amount.Value);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenStoredTransactionIsLoanPayment_ReturnsTypeInvalidAndLeavesPairUntouched()
+    {
+        var userId = Guid.CreateVersion7();
+        var from = CreateAccount("Checking", AccountType.Checking, "EUR", userId);
+        var to = CreateAccount("Mortgage", AccountType.Mortgage, "EUR", userId);
+        await Context.Accounts.AddRangeAsync(from, to);
+
+        var pair = CreateLoanPaymentPair(from.Id.Value, to.Id.Value, createdBy: userId);
+        await Context.Transactions.AddRangeAsync(pair.From, pair.To);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Authenticate(userId);
+
+        var result = await _handler.HandleAsync(
+            new UpdateTransactionCommand(pair.From.ToDto(from.Name.Value, from.Currency.Code) with
+            {
+                Type = TransactionType.Expense
+            }),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(ErrorCodes.Transactions.TypeInvalid, result.Error?.Code);
+
+        var storedTo = await Context.Transactions.SingleAsync(t => t.Id == pair.To.Id, TestContext.Current.CancellationToken);
+        Assert.Equal(TransactionType.LoanPayment, storedTo.Type);
+        Assert.Equal(pair.To.Amount.Value, storedTo.Amount.Value);
+    }
+
+    [Theory]
+    [InlineData(TransactionType.Transfer)]
+    [InlineData(TransactionType.LoanPayment)]
+    public async Task HandleAsync_WhenRequestingAPairType_ReturnsTypeInvalid(TransactionType requestedType)
+    {
+        var userId = Guid.CreateVersion7();
+        var account = CreateAccount("Checking", AccountType.Checking, "EUR", userId);
+        await Context.Accounts.AddAsync(account, TestContext.Current.CancellationToken);
+
+        var transaction = Transaction.Create(100m, TransactionType.Income, "Salary", account.Id.Value, new DateOnly(2025, 5, 1), userId);
+        await Context.Transactions.AddAsync(transaction, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Authenticate(userId);
+
+        var result = await _handler.HandleAsync(
+            new UpdateTransactionCommand(transaction.ToDto(account.Name.Value, account.Currency.Code) with
+            {
+                Type = requestedType
+            }),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(ErrorCodes.Transactions.TypeInvalid, result.Error?.Code);
+
+        var stored = await Context.Transactions.SingleAsync(t => t.Id == transaction.Id, TestContext.Current.CancellationToken);
+        Assert.Equal(TransactionType.Income, stored.Type);
+        Assert.Equal(100m, stored.Amount.Value);
+    }
+
+    [Theory]
+    [InlineData(TransactionType.Expense, TransactionType.OpeningBalance)]
+    [InlineData(TransactionType.OpeningBalance, TransactionType.Expense)]
+    public async Task HandleAsync_WhenTransitioningToOrFromOpeningBalance_ReturnsTransitionNotAllowed(
+        TransactionType storedType,
+        TransactionType requestedType)
+    {
+        var userId = Guid.CreateVersion7();
+        var account = CreateAccount("Checking", AccountType.Checking, "EUR", userId);
+        await Context.Accounts.AddAsync(account, TestContext.Current.CancellationToken);
+
+        var amount = storedType == TransactionType.Expense ? -50m : 50m;
+        var transaction = Transaction.Create(amount, storedType, "Original", account.Id.Value, new DateOnly(2025, 5, 1), userId);
+        await Context.Transactions.AddAsync(transaction, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Authenticate(userId);
+
+        var result = await _handler.HandleAsync(
+            new UpdateTransactionCommand(transaction.ToDto(account.Name.Value, account.Currency.Code) with
+            {
+                Type = requestedType,
+                Description = "Converted"
+            }),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(ErrorCodes.Transactions.TypeTransitionNotAllowed, result.Error?.Code);
+
+        var stored = await Context.Transactions.SingleAsync(t => t.Id == transaction.Id, TestContext.Current.CancellationToken);
+        Assert.Equal(storedType, stored.Type);
+        Assert.Equal(amount, stored.Amount.Value);
+        Assert.Equal("Original", stored.Description.Value);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenEditingAnOpeningBalance_UsesTheGenericEndpoint()
+    {
+        var userId = Guid.CreateVersion7();
+        var account = CreateAccount("Checking", AccountType.Checking, "EUR", userId);
+        await Context.Accounts.AddAsync(account, TestContext.Current.CancellationToken);
+
+        var transaction = Transaction.CreateOpeningBalance(500m, "Opening balance", account.Id.Value, new DateOnly(2025, 1, 1), userId);
+        await Context.Transactions.AddAsync(transaction, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Authenticate(userId);
+
+        var result = await _handler.HandleAsync(
+            new UpdateTransactionCommand(transaction.ToDto(account.Name.Value, account.Currency.Code) with
+            {
+                Amount = 450m,
+                Description = "Corrected opening balance"
+            }),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+
+        var stored = await Context.Transactions.SingleAsync(t => t.Id == transaction.Id, TestContext.Current.CancellationToken);
+        Assert.Equal(TransactionType.OpeningBalance, stored.Type);
+        Assert.Equal(450m, stored.Amount.Value);
+        Assert.Equal("Corrected opening balance", stored.Description.Value);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenFlippingIncomeToExpense_NegatesTheAmount()
+    {
+        var userId = Guid.CreateVersion7();
+        var account = CreateAccount("Checking", AccountType.Checking, "EUR", userId);
+        await Context.Accounts.AddAsync(account, TestContext.Current.CancellationToken);
+
+        var transaction = Transaction.Create(100m, TransactionType.Income, "Wrongly typed", account.Id.Value, new DateOnly(2025, 5, 1), userId);
+        await Context.Transactions.AddAsync(transaction, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Authenticate(userId);
+
+        var result = await _handler.HandleAsync(
+            new UpdateTransactionCommand(transaction.ToDto(account.Name.Value, account.Currency.Code) with
+            {
+                Type = TransactionType.Expense,
+                Amount = -100m
+            }),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+
+        var stored = await Context.Transactions.SingleAsync(t => t.Id == transaction.Id, TestContext.Current.CancellationToken);
+        Assert.Equal(TransactionType.Expense, stored.Type);
+        Assert.Equal(-100m, stored.Amount.Value);
+    }
 }
