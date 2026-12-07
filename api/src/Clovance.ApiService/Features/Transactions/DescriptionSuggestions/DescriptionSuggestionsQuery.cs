@@ -1,0 +1,13 @@
+using Clovance.ApiService.Domain.Transactions;
+
+namespace Clovance.ApiService.Features.Transactions.DescriptionSuggestions;
+
+public sealed record DescriptionSuggestionsQuery(
+    string Query,
+    TransactionType? Type,
+    int Limit = 8);
+
+public sealed record DescriptionSuggestionDto(
+    string Description,
+    DateOnly LastUsed,
+    int UsageCount);

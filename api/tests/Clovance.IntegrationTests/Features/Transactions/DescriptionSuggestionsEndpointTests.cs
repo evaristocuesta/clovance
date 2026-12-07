@@ -1,0 +1,286 @@
+using System.Net;
+using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Transactions;
+using Clovance.ApiService.Features.Transactions.DescriptionSuggestions;
+
+namespace Clovance.IntegrationTests.Features.Transactions;
+
+public class DescriptionSuggestionsEndpointTests : TransactionIntegrationTestBase
+{
+    public DescriptionSuggestionsEndpointTests(AspireFixture fixture) : base(fixture)
+    {
+    }
+
+    [Fact]
+    public async Task GetSuggestions_ReturnsLatestSpellingOrderedByMostRecentUse()
+    {
+        AuthenticateAsRegularUser();
+        var account = await CreateAssetAccountAsync();
+        var marker = Guid.CreateVersion7().ToString("N");
+
+        await CreateTransactionAsync(
+            account.Id, 100m, TransactionType.Income, $"Mercadona-{marker}", new DateOnly(2026, 1, 1));
+        await CreateTransactionAsync(
+            account.Id, -20m, TransactionType.Expense, $"mercadona-{marker}", new DateOnly(2026, 1, 10));
+        await CreateTransactionAsync(
+            account.Id, -30m, TransactionType.Expense, $"Mercadona-{marker}", new DateOnly(2026, 1, 20));
+        await CreateTransactionAsync(
+            account.Id, -15m, TransactionType.Expense, $"Mercado-{marker}", new DateOnly(2026, 1, 15));
+
+        var suggestions = await GetSuggestionsAsync(marker);
+
+        Assert.Equal(2, suggestions.Count);
+        Assert.Equal($"Mercadona-{marker}", suggestions[0].Description);
+        Assert.Equal(new DateOnly(2026, 1, 20), suggestions[0].LastUsed);
+        Assert.Equal(3, suggestions[0].UsageCount);
+        Assert.Equal($"Mercado-{marker}", suggestions[1].Description);
+    }
+
+    [Fact]
+    public async Task GetSuggestions_IgnoresAccentsInTheSearchText()
+    {
+        AuthenticateAsRegularUser();
+        var account = await CreateAssetAccountAsync();
+        var marker = Guid.CreateVersion7().ToString("N");
+
+        await CreateTransactionAsync(
+            account.Id, -20m, TransactionType.Expense, $"Café-{marker}", new DateOnly(2026, 7, 1));
+
+        var accented = await GetSuggestionsAsync($"café-{marker}");
+        var unaccented = await GetSuggestionsAsync($"cafe-{marker}");
+
+        Assert.Equal($"Café-{marker}", Assert.Single(accented).Description);
+        Assert.Equal($"Café-{marker}", Assert.Single(unaccented).Description);
+    }
+
+    [Fact]
+    public async Task GetSuggestions_GroupsDescriptionsThatDifferOnlyByAccents()
+    {
+        AuthenticateAsRegularUser();
+        var account = await CreateAssetAccountAsync();
+        var marker = Guid.CreateVersion7().ToString("N");
+
+        await CreateTransactionAsync(
+            account.Id, -20m, TransactionType.Expense, $"Café-{marker}", new DateOnly(2026, 8, 1));
+        await CreateTransactionAsync(
+            account.Id, -20m, TransactionType.Expense, $"cafe-{marker}", new DateOnly(2026, 8, 10));
+
+        var suggestions = await GetSuggestionsAsync($"cafe-{marker}");
+
+        var suggestion = Assert.Single(suggestions);
+        Assert.Equal($"cafe-{marker}", suggestion.Description);
+        Assert.Equal(new DateOnly(2026, 8, 10), suggestion.LastUsed);
+        Assert.Equal(2, suggestion.UsageCount);
+    }
+
+    [Fact]
+    public async Task GetSuggestions_WithoutType_ReturnsOnlyIncomeAndExpenseDescriptions()
+    {
+        AuthenticateAsRegularUser();
+        var marker = Guid.CreateVersion7().ToString("N");
+        var account = await CreateAccountAsync(
+            $"Asset-{marker}",
+            AccountType.Checking,
+            "EUR",
+            openingBalance: 500m,
+            openingDate: new DateOnly(2026, 1, 1),
+            openingDescription: $"Opening-{marker}");
+        var savings = await CreateSecondAssetAccountAsync();
+        var loan = await CreateLiabilityAccountAsync();
+
+        await CreateTransactionAsync(
+            account.Id, -50m, TransactionType.Expense, $"Expense-{marker}", new DateOnly(2026, 2, 1));
+        await CreateTransferAsync(
+            account.Id, savings.Id, 100m, $"Transfer-{marker}", new DateOnly(2026, 2, 2));
+        await CreateLoanPaymentAsync(
+            account.Id, loan.Id, 200m, 100m, $"Loan-{marker}", new DateOnly(2026, 2, 3));
+
+        var suggestions = await GetSuggestionsAsync(marker);
+
+        var suggestion = Assert.Single(suggestions);
+        Assert.Equal($"Expense-{marker}", suggestion.Description);
+    }
+
+    [Fact]
+    public async Task GetSuggestions_WhenTypeIsTransferOrLoanPayment_ReturnsThatTypeOnly()
+    {
+        AuthenticateAsRegularUser();
+        var marker = Guid.CreateVersion7().ToString("N");
+        var account = await CreateAssetAccountAsync();
+        var savings = await CreateSecondAssetAccountAsync();
+        var loan = await CreateLiabilityAccountAsync();
+        var transferDescription = $"Transfer-{marker}";
+        var loanDescription = $"Loan-{marker}";
+
+        await CreateTransferAsync(
+            account.Id, savings.Id, 100m, transferDescription, new DateOnly(2026, 5, 1));
+        await CreateLoanPaymentAsync(
+            account.Id, loan.Id, 200m, 100m, loanDescription, new DateOnly(2026, 5, 2));
+
+        var transfers = await GetSuggestionsAsync(marker, TransactionType.Transfer);
+        var loanPayments = await GetSuggestionsAsync(marker, TransactionType.LoanPayment);
+        var withoutType = await GetSuggestionsAsync(marker);
+
+        var transfer = Assert.Single(transfers);
+        Assert.Equal(transferDescription, transfer.Description);
+        Assert.Equal(new DateOnly(2026, 5, 1), transfer.LastUsed);
+        // A transfer is stored as a pair of legs sharing the same description.
+        Assert.Equal(2, transfer.UsageCount);
+
+        var loanPayment = Assert.Single(loanPayments);
+        Assert.Equal(loanDescription, loanPayment.Description);
+        Assert.Equal(2, loanPayment.UsageCount);
+
+        Assert.Empty(withoutType);
+    }
+
+    [Fact]
+    public async Task GetSuggestions_WhenTypeIsOpeningBalance_ReturnsEmpty()
+    {
+        AuthenticateAsRegularUser();
+        var marker = Guid.CreateVersion7().ToString("N");
+
+        await CreateAccountAsync(
+            $"Asset-{marker}",
+            AccountType.Checking,
+            "EUR",
+            openingBalance: 500m,
+            openingDate: new DateOnly(2026, 6, 1),
+            openingDescription: $"Opening-{marker}");
+
+        var suggestions = await GetSuggestionsAsync(marker, TransactionType.OpeningBalance);
+
+        Assert.Empty(suggestions);
+    }
+
+    [Fact]
+    public async Task GetSuggestions_WhenTypeIsProvided_CountsOnlyThatType()
+    {
+        AuthenticateAsRegularUser();
+        var account = await CreateAssetAccountAsync();
+        var marker = Guid.CreateVersion7().ToString("N");
+        var description = $"Refund-{marker}";
+
+        await CreateTransactionAsync(
+            account.Id, 75m, TransactionType.Income, description, new DateOnly(2026, 3, 1));
+        await CreateTransactionAsync(
+            account.Id, -25m, TransactionType.Expense, description, new DateOnly(2026, 3, 2));
+
+        var all = await GetSuggestionsAsync(marker);
+        var expenses = await GetSuggestionsAsync(marker, TransactionType.Expense);
+        var incomes = await GetSuggestionsAsync(marker, TransactionType.Income);
+
+        var allSuggestion = Assert.Single(all);
+        Assert.Equal(2, allSuggestion.UsageCount);
+        Assert.Equal(new DateOnly(2026, 3, 2), allSuggestion.LastUsed);
+
+        var expenseSuggestion = Assert.Single(expenses);
+        Assert.Equal(1, expenseSuggestion.UsageCount);
+        Assert.Equal(new DateOnly(2026, 3, 2), expenseSuggestion.LastUsed);
+
+        var incomeSuggestion = Assert.Single(incomes);
+        Assert.Equal(1, incomeSuggestion.UsageCount);
+        Assert.Equal(new DateOnly(2026, 3, 1), incomeSuggestion.LastUsed);
+    }
+
+    [Fact]
+    public async Task GetSuggestions_TreatsLikeWildcardsAsLiteralCharacters()
+    {
+        AuthenticateAsRegularUser();
+        var account = await CreateAssetAccountAsync();
+        var marker = Guid.CreateVersion7().ToString("N");
+        var percentDescription = $"Discount-{marker}-10%";
+        var percentLookalike = $"Discount-{marker}-10X";
+        var underscoreDescription = $"Invoice-{marker}_2026";
+        var underscoreLookalike = $"Invoice-{marker}A2026";
+
+        await CreateTransactionAsync(account.Id, -10m, TransactionType.Expense, percentDescription);
+        await CreateTransactionAsync(account.Id, -10m, TransactionType.Expense, percentLookalike);
+        await CreateTransactionAsync(account.Id, -10m, TransactionType.Expense, underscoreDescription);
+        await CreateTransactionAsync(account.Id, -10m, TransactionType.Expense, underscoreLookalike);
+
+        var percentSuggestions = await GetSuggestionsAsync($"{marker}-10%");
+        var underscoreSuggestions = await GetSuggestionsAsync($"{marker}_2026");
+
+        var percentSuggestion = Assert.Single(percentSuggestions);
+        Assert.Equal(percentDescription, percentSuggestion.Description);
+
+        var underscoreSuggestion = Assert.Single(underscoreSuggestions);
+        Assert.Equal(underscoreDescription, underscoreSuggestion.Description);
+    }
+
+    [Fact]
+    public async Task GetSuggestions_HonorsTheLimit()
+    {
+        AuthenticateAsRegularUser();
+        var account = await CreateAssetAccountAsync();
+        var marker = Guid.CreateVersion7().ToString("N");
+
+        await CreateTransactionAsync(
+            account.Id, -10m, TransactionType.Expense, $"Alpha-{marker}", new DateOnly(2026, 4, 1));
+        await CreateTransactionAsync(
+            account.Id, -10m, TransactionType.Expense, $"Beta-{marker}", new DateOnly(2026, 4, 3));
+        await CreateTransactionAsync(
+            account.Id, -10m, TransactionType.Expense, $"Gamma-{marker}", new DateOnly(2026, 4, 2));
+
+        var suggestions = await GetSuggestionsAsync(marker, limit: 2);
+
+        Assert.Equal(2, suggestions.Count);
+        Assert.Equal($"Beta-{marker}", suggestions[0].Description);
+        Assert.Equal($"Gamma-{marker}", suggestions[1].Description);
+    }
+
+    [Theory]
+    [InlineData("query=a")]
+    [InlineData("query=merc&limit=0")]
+    [InlineData("query=merc&limit=21")]
+    [InlineData("query=merc&type=NotAType")]
+    public async Task GetSuggestions_ReturnsBadRequest_ForInvalidParameters(string queryString)
+    {
+        AuthenticateAsRegularUser();
+
+        var response = await Client.GetAsync(
+            $"/api/transactions/description-suggestions?{queryString}",
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetSuggestions_ReturnsUnauthorized_ForUnauthenticatedUser()
+    {
+        AuthenticateWithToken(string.Empty);
+
+        var response = await Client.GetAsync(
+            "/api/transactions/description-suggestions?query=merc",
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    private async Task<List<DescriptionSuggestionDto>> GetSuggestionsAsync(
+        string query,
+        TransactionType? type = null,
+        int? limit = null)
+    {
+        var url = $"/api/transactions/description-suggestions?query={Uri.EscapeDataString(query)}";
+
+        if (type.HasValue)
+        {
+            url += $"&type={type.Value}";
+        }
+
+        if (limit.HasValue)
+        {
+            url += $"&limit={limit.Value}";
+        }
+
+        var response = await Client.GetAsync(url, TestContext.Current.CancellationToken);
+        response.EnsureSuccessStatusCode();
+
+        var suggestions = await ReadJsonAsync<List<DescriptionSuggestionDto>>(response.Content);
+        Assert.NotNull(suggestions);
+
+        return suggestions!;
+    }
+}

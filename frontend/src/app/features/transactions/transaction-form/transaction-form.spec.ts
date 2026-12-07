@@ -26,6 +26,52 @@ describe('TransactionForm', () => {
   });
 });
 
+describe('TransactionForm submission', () => {
+  let component: TransactionForm;
+  let fixture: ComponentFixture<TransactionForm>;
+  let createTransaction: ReturnType<typeof vi.fn>;
+
+  beforeEach(async () => {
+    createTransaction = vi.fn().mockReturnValue(of({}));
+
+    await TestBed.configureTestingModule({
+      imports: [TransactionForm],
+      providers: [
+        { provide: DIALOG_DATA, useValue: { type: 'Income', accounts: [] } },
+        {
+          provide: TransactionService,
+          useValue: { createTransaction, getTransactionById: vi.fn() },
+        },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(TransactionForm);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('sends the description typed in the autocomplete to the API', async () => {
+    component.transaction.update((transaction) => ({
+      ...transaction,
+      date: new Date('2026-12-01'),
+      description: 'Compra manual',
+      amount: 10,
+      accountId: 'acc-1',
+    }));
+    fixture.detectChanges();
+
+    const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
+    form.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    await vi.waitFor(() =>
+      expect(createTransaction).toHaveBeenCalledWith(
+        expect.objectContaining({ description: 'Compra manual' }),
+      ),
+    );
+  });
+});
+
 describe('TransactionForm editing a transaction changed elsewhere', () => {
   let component: TransactionForm;
   let fixture: ComponentFixture<TransactionForm>;
@@ -55,7 +101,8 @@ describe('TransactionForm editing a transaction changed elsewhere', () => {
         {
           provide: TransactionService,
           useValue: {
-            getTransactionById: () => of({ ...staleTransaction, description: 'Salary updated', version: 7 }),
+            getTransactionById: () =>
+              of({ ...staleTransaction, description: 'Salary updated', version: 7 }),
           },
         },
       ],

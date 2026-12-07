@@ -16,6 +16,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ToastService } from '@shared/ui/toast/toast.service';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { Dialog } from '@shared/ui/dialog/dialog';
+import { DescriptionAutocomplete } from '../description-autocomplete/description-autocomplete';
 
 export interface LoanPaymentFormData {
   toTransaction?: Transaction;
@@ -25,7 +26,7 @@ export interface LoanPaymentFormData {
 
 @Component({
   selector: 'app-loan-payment-form',
-  imports: [TranslocoDirective, FormField, FormRoot, Icon, Dialog],
+  imports: [TranslocoDirective, FormField, FormRoot, Icon, Dialog, DescriptionAutocomplete],
   templateUrl: './loan-payment-form.html',
   styleUrl: './loan-payment-form.css',
 })

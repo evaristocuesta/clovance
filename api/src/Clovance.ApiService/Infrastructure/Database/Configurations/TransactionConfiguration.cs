@@ -81,9 +81,9 @@ public sealed class TransactionConfiguration : IEntityTypeConfiguration<Transact
 
         builder.HasIndex(x => new { x.AccountId, x.Date });
 
-        builder.HasIndex(x => x.Description)
-            .HasMethod("gin")
-            .HasOperators("gin_trgm_ops");
+        // The description search index is a functional trigram index over the accent- and
+        // case-insensitive expression. EF Core cannot model expression indexes, so it is
+        // created in AddAccentInsensitiveDescriptionSearch instead of here.
 
         builder.HasOne(x => x.Account)
             .WithMany()

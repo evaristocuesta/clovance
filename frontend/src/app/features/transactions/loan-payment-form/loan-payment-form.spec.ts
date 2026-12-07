@@ -1,8 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { of } from 'rxjs';
 import { TransactionService } from '../services/transaction.service';
 import { Transaction } from '../models/transaction.model';
+import { DescriptionAutocomplete } from '../description-autocomplete/description-autocomplete';
 
 import { LoanPaymentForm } from './loan-payment-form';
 
@@ -23,6 +25,18 @@ describe('LoanPaymentForm', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('uses the description autocomplete for loan payment history', () => {
+    const autocomplete = fixture.debugElement.query(By.directive(DescriptionAutocomplete))
+      .componentInstance as DescriptionAutocomplete;
+
+    expect(autocomplete.type()).toBe('LoanPayment');
+    expect(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('#description')
+        ?.getAttribute('autocomplete'),
+    ).toBe('off');
   });
 });
 

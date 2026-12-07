@@ -31,6 +31,14 @@ export interface TransactionPage {
     nextCursorId: string | null;
 }
 
+export type DescriptionSuggestionType = 'Income' | 'Expense' | 'Transfer' | 'LoanPayment';
+
+export interface DescriptionSuggestion {
+    description: string;
+    lastUsed: string;
+    usageCount: number;
+}
+
 export interface SaveTransactionDto {
     date: string;
     description: string;
@@ -125,6 +133,20 @@ export class TransactionService {
         return this.getTransactionsPage(filters).pipe(
             map((response) => response.items),
         );
+    }
+
+    getDescriptionSuggestions(
+        query: string,
+        type: DescriptionSuggestionType | null = null,
+        limit = 8,
+    ) : Observable<DescriptionSuggestion[]> {
+        let params = new HttpParams().set('query', query).set('limit', String(limit));
+
+        if (type) {
+            params = params.set('type', type);
+        }
+
+        return this.http.get<DescriptionSuggestion[]>('/api/transactions/description-suggestions', { params });
     }
 
     getTransactionById(transactionId: string) : Observable<Transaction> {

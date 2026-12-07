@@ -17,10 +17,11 @@ namespace Clovance.ApiService.Infrastructure.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Clovance.ApiService.Domain.Accounts.Account", b =>
@@ -205,12 +206,6 @@ namespace Clovance.ApiService.Infrastructure.Database.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_transactions");
-
-                    b.HasIndex("Description")
-                        .HasDatabaseName("ix_transactions_description");
-
-                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Description"), "gin");
-                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Description"), new[] { "gin_trgm_ops" });
 
                     b.HasIndex("RelatedTransactionId")
                         .IsUnique()

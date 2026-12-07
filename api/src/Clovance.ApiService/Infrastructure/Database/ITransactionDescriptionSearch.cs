@@ -9,4 +9,19 @@ public interface ITransactionDescriptionSearch
     /// The query remains deferred so callers can keep filtering and paging in the database.
     /// </summary>
     IQueryable<TransactionId> FindMatchingTransactionIds(string searchText);
+
+    Task<IReadOnlyList<DescriptionSuggestionRow>> FindSuggestionsAsync(
+        string searchText,
+        TransactionType? type,
+        int limit,
+        CancellationToken cancellationToken);
+}
+
+public sealed class DescriptionSuggestionRow
+{
+    public string Description { get; set; } = string.Empty;
+
+    public DateOnly LastUsed { get; set; }
+
+    public int UsageCount { get; set; }
 }
