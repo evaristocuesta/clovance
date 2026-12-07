@@ -16,6 +16,7 @@ import { ToastService } from '@shared/ui/toast/toast.service';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { toDateOnlyString } from '@shared/utils/date-utils';
 import { Dialog } from '@shared/ui/dialog/dialog';
+import { DescriptionAutocomplete } from '../description-autocomplete/description-autocomplete';
 
 export interface TransferFormData {
   toTransaction?: Transaction;
@@ -25,7 +26,7 @@ export interface TransferFormData {
 
 @Component({
   selector: 'app-transfer-form',
-  imports: [TranslocoDirective, FormField, FormRoot, Icon, Dialog],
+  imports: [TranslocoDirective, FormField, FormRoot, Icon, Dialog, DescriptionAutocomplete],
   templateUrl: './transfer-form.html',
   styleUrl: './transfer-form.css',
 })

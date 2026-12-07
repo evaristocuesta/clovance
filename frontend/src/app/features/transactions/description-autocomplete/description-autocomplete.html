@@ -1,0 +1,53 @@
+<div class="relative" *transloco="let t" (focusout)="onFocusOut($event)">
+  <input
+    type="text"
+    id="description"
+    [value]="value()"
+    (input)="onInput($event)"
+    (keydown)="onKeydown($event)"
+    [disabled]="isDisabled()"
+    autocomplete="off"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="optionsId"
+    [attr.aria-activedescendant]="
+      isOpen() && activeIndex() >= 0 ? 'description-suggestion-' + activeIndex() : null
+    "
+    placeholder="{{ t('transactions.descriptionPlaceholder') }}"
+    class="bg-gray-50 border text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 disabled:cursor-not-allowed disabled:opacity-60"
+    [class.border-red-500]="invalid() && touched()"
+    [class.border-gray-300]="!invalid() || !touched()"
+    [class.dark:border-red-500]="invalid() && touched()"
+    [class.dark:border-gray-600]="!invalid() || !touched()"
+  />
+  @if (isOpen()) {
+    <ul
+      [id]="optionsId"
+      role="listbox"
+      [attr.aria-label]="t('transactions.descriptionSuggestions')"
+      class="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-600 dark:bg-gray-700"
+    >
+      @for (option of highlighted(); track option.suggestion.description) {
+        <li
+          [id]="'description-suggestion-' + $index"
+          role="option"
+          [attr.aria-selected]="$index === activeIndex()"
+          (mousedown)="onOptionMouseDown($event)"
+          (click)="select(option.suggestion)"
+          (mouseenter)="activeIndex.set($index)"
+          class="cursor-pointer px-4 py-2 text-sm text-gray-900 dark:text-white"
+          [class.bg-primary-100]="$index === activeIndex()"
+          [class.dark:bg-gray-600]="$index === activeIndex()"
+        >
+          {{ option.before
+          }}<mark
+            class="rounded bg-primary-100 px-0.5 font-semibold text-primary-900 dark:bg-primary-900/50 dark:text-primary-100"
+            >{{ option.match }}</mark
+          >{{ option.after }}
+        </li>
+      }
+    </ul>
+  }
+</div>

@@ -11,6 +11,7 @@ import { ToastService } from '@shared/ui/toast/toast.service';
 import { Account } from '@features/accounts/models/account.model';
 import { toDateOnlyString } from '@shared/utils/date-utils';
 import { Dialog } from '@shared/ui/dialog/dialog';
+import { DescriptionAutocomplete } from '../description-autocomplete/description-autocomplete';
 
 export interface TransactionFormData {
   transaction?: Transaction;
@@ -20,7 +21,7 @@ export interface TransactionFormData {
 
 @Component({
   selector: 'app-transaction-form',
-  imports: [TranslocoDirective, FormField, FormRoot, Icon, Dialog],
+  imports: [TranslocoDirective, FormField, FormRoot, Icon, Dialog, DescriptionAutocomplete],
   templateUrl: './transaction-form.html',
   styleUrl: './transaction-form.css',
 })

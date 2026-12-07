@@ -85,6 +85,8 @@ public static class ErrorCodes
         public const string TransactionNotFound = "transactions.transaction.not_found";
         public const string DescriptionRequired = "transactions.transaction.description.required";
         public const string DescriptionMaxLength = "transactions.transaction.description.max_length";
+        public const string DescriptionQueryTooShort = "transactions.description_query.too_short";
+        public const string DescriptionSuggestionsLimitInvalidRange = "transactions.description_suggestions.limit_invalid_range";
         public const string AmountRequired = "transactions.transaction.amount.required";
         public const string AmountInvalid = "transactions.transaction.amount.invalid";
         public const string PrincipalAmountRequired = "transactions.transaction.principal_amount.required";

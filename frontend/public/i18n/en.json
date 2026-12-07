@@ -410,6 +410,12 @@
     "date_from_date_to": {
       "must_come_together": "Provide both start and end dates."
     },
+    "description_query": {
+      "too_short": "Type at least 2 characters to search descriptions."
+    },
+    "description_suggestions": {
+      "limit_invalid_range": "The number of suggestions must be between 1 and 20."
+    },
     "page_size": {
       "invalid_range": "Page size must be between 1 and 200."
     },
@@ -449,6 +455,7 @@
     "datePlaceholder": "Select a date",
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Enter a description",
+    "descriptionSuggestions": "Previously used descriptions",
     "amountLabel": "Amount",
     "amountPlaceholder": "Enter the amount",
     "principalAmountLabel": "Principal Amount",

@@ -410,6 +410,12 @@
     "date_from_date_to": {
       "must_come_together": "Indica tanto la fecha de inicio como la de fin."
     },
+    "description_query": {
+      "too_short": "Escribe al menos 2 caracteres para buscar descripciones."
+    },
+    "description_suggestions": {
+      "limit_invalid_range": "El número de sugerencias debe estar entre 1 y 20."
+    },
     "page_size": {
       "invalid_range": "El tamaño de página debe estar entre 1 y 200."
     },
@@ -449,6 +455,7 @@
     "datePlaceholder": "Selecciona una fecha",
     "descriptionLabel": "Descripción",
     "descriptionPlaceholder": "Introduce una descripción",
+    "descriptionSuggestions": "Descripciones usadas anteriormente",
     "amountLabel": "Cantidad",
     "amountPlaceholder": "Introduce la cantidad",
     "principalAmountLabel": "Cantidad amortizada",
