@@ -91,6 +91,26 @@ public class GetTransactionsEndpointTests : TransactionIntegrationTestBase
     }
 
     [Fact]
+    public async Task GetTransactionsEndpoint_IgnoresAccentsInTheDescriptionFilter()
+    {
+        AuthenticateAsRegularUser();
+        var account = await CreateAssetAccountAsync();
+        var marker = Guid.CreateVersion7().ToString("N");
+
+        await CreateTransactionAsync(
+            account.Id, description: $"Café-{marker}", date: new DateOnly(2026, 9, 1));
+
+        var response = await Client.GetAsync(
+            $"/api/transactions?description={Uri.EscapeDataString($"cafe-{marker}")}&pageSize=200",
+            TestContext.Current.CancellationToken);
+        var page = await ReadJsonAsync<GetTransactionsPageResponse>(response.Content);
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
+        Assert.NotNull(page);
+        Assert.Single(page!.Items, item => item.Description == $"Café-{marker}");
+    }
+
+    [Fact]
     public async Task GetTransactionsEndpoint_ReturnsUnauthorized_ForUnauthenticatedUser()
     {
         AuthenticateWithToken(string.Empty);

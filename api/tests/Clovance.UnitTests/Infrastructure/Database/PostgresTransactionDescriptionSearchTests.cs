@@ -28,7 +28,9 @@ public class PostgresTransactionDescriptionSearchTests
         // FromSqlInterpolated turns the interpolation holes into DbParameters. If this
         // query were rewritten with FromSqlRaw and a concatenated string, the payload
         // would appear in the SQL text instead of "@p0".
-        Assert.Contains("ILIKE @p0", sql);
+        Assert.Contains(
+            "WHERE lower(public.f_unaccent(description)) ILIKE lower(public.f_unaccent(@p0)) ESCAPE '!'",
+            sql);
     }
 
     [Fact]

@@ -13,12 +13,14 @@ public sealed class PostgresTransactionDescriptionSearch(ClovanceDbContext dbCon
         var escapedSearchText = LikePattern.Escape(searchText);
         var pattern = $"%{escapedSearchText}%";
 
-        // PostgreSQL ILIKE uses the GIN trigram index while allowing a substring match.
-        // Escaping LIKE metacharacters makes the user-provided search text literal.
+        // PostgreSQL ILIKE uses the functional GIN trigram index while allowing a substring
+        // match. f_unaccent folds accents (Café/cafe) and lower() folds case, so the search
+        // behaves the same way for both. Escaping LIKE metacharacters keeps the user-provided
+        // search text literal.
         return dbContext.Transactions
             .FromSqlInterpolated($@"
                 SELECT * FROM transactions
-                WHERE description ILIKE {pattern} ESCAPE '!'")
+                WHERE lower(public.f_unaccent(description)) ILIKE lower(public.f_unaccent({pattern})) ESCAPE '!'")
             .AsNoTracking()
             .Select(transaction => transaction.Id);
     }
@@ -51,13 +53,13 @@ public sealed class PostgresTransactionDescriptionSearch(ClovanceDbContext dbCon
                     SELECT
                         description,
                         date,
-                        count(*) OVER (PARTITION BY lower(description)) AS usage_count,
+                        count(*) OVER (PARTITION BY lower(public.f_unaccent(description))) AS usage_count,
                         row_number() OVER (
-                            PARTITION BY lower(description)
+                            PARTITION BY lower(public.f_unaccent(description))
                             ORDER BY date DESC, id DESC
                         ) AS position
                     FROM transactions
-                    WHERE description ILIKE @pattern ESCAPE '!'
+                    WHERE lower(public.f_unaccent(description)) ILIKE lower(public.f_unaccent(@pattern)) ESCAPE '!'
                       AND type <> 'OpeningBalance'
                       AND (
                           (@type IS NULL AND type IN ('Income', 'Expense'))

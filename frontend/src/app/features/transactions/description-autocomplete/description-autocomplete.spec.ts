@@ -113,6 +113,18 @@ describe('DescriptionAutocomplete', () => {
     },
   );
 
+  it('highlights a suggestion when the query differs only by accents', () => {
+    getDescriptionSuggestions.mockReturnValue(
+      of([{ description: 'Café', lastUsed: '2026-12-01', usageCount: 1 }]),
+    );
+
+    type('cafe');
+    advance(250);
+
+    const mark = fixture.nativeElement.querySelector('mark') as HTMLElement;
+    expect(mark.textContent).toBe('Café');
+  });
+
   it('keeps free text that was not selected', () => {
     type('Mercadona sin seleccionar');
     advance(250);

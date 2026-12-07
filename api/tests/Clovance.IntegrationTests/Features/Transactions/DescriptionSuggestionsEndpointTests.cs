@@ -37,6 +37,43 @@ public class DescriptionSuggestionsEndpointTests : TransactionIntegrationTestBas
     }
 
     [Fact]
+    public async Task GetSuggestions_IgnoresAccentsInTheSearchText()
+    {
+        AuthenticateAsRegularUser();
+        var account = await CreateAssetAccountAsync();
+        var marker = Guid.CreateVersion7().ToString("N");
+
+        await CreateTransactionAsync(
+            account.Id, -20m, TransactionType.Expense, $"Café-{marker}", new DateOnly(2026, 7, 1));
+
+        var accented = await GetSuggestionsAsync($"café-{marker}");
+        var unaccented = await GetSuggestionsAsync($"cafe-{marker}");
+
+        Assert.Equal($"Café-{marker}", Assert.Single(accented).Description);
+        Assert.Equal($"Café-{marker}", Assert.Single(unaccented).Description);
+    }
+
+    [Fact]
+    public async Task GetSuggestions_GroupsDescriptionsThatDifferOnlyByAccents()
+    {
+        AuthenticateAsRegularUser();
+        var account = await CreateAssetAccountAsync();
+        var marker = Guid.CreateVersion7().ToString("N");
+
+        await CreateTransactionAsync(
+            account.Id, -20m, TransactionType.Expense, $"Café-{marker}", new DateOnly(2026, 8, 1));
+        await CreateTransactionAsync(
+            account.Id, -20m, TransactionType.Expense, $"cafe-{marker}", new DateOnly(2026, 8, 10));
+
+        var suggestions = await GetSuggestionsAsync($"cafe-{marker}");
+
+        var suggestion = Assert.Single(suggestions);
+        Assert.Equal($"cafe-{marker}", suggestion.Description);
+        Assert.Equal(new DateOnly(2026, 8, 10), suggestion.LastUsed);
+        Assert.Equal(2, suggestion.UsageCount);
+    }
+
+    [Fact]
     public async Task GetSuggestions_WithoutType_ReturnsOnlyIncomeAndExpenseDescriptions()
     {
         AuthenticateAsRegularUser();

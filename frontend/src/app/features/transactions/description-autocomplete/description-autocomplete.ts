@@ -237,7 +237,7 @@ export class DescriptionAutocomplete implements FormValueControl<string> {
     const query = (this.value() ?? '').trim();
     const index =
       query.length >= MINIMUM_QUERY_LENGTH
-        ? description.toLowerCase().indexOf(query.toLowerCase())
+        ? this.normalizeForMatch(description).indexOf(this.normalizeForMatch(query))
         : -1;
 
     if (index < 0) {
@@ -249,5 +249,13 @@ export class DescriptionAutocomplete implements FormValueControl<string> {
       match: description.slice(index, index + query.length),
       after: description.slice(index + query.length),
     };
+  }
+
+  /** Folds case and accents like the API search, so "cafe" highlights "Café". */
+  private normalizeForMatch(value: string): string {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
   }
 }

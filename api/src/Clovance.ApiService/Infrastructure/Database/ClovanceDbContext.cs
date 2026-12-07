@@ -24,6 +24,7 @@ public sealed class ClovanceDbContext(DbContextOptions<ClovanceDbContext> option
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.HasPostgresExtension("pg_trgm");
+        modelBuilder.HasPostgresExtension("unaccent");
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ClovanceDbContext).Assembly);
 
