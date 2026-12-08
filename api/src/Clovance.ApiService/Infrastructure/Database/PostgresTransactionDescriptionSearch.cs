@@ -77,13 +77,16 @@ public sealed class PostgresTransactionDescriptionSearch(ClovanceDbContext dbCon
                     matches.usage_count,
                     categories.id AS category_id,
                     categories.name AS category_name,
-                    categories.color AS category_color
+                    COALESCE(categories.color, parent_categories.color) AS category_color
                 FROM matches
                 -- Archived categories are never suggested: the form must not preselect
                 -- something the API would reject on save.
                 LEFT JOIN categories
                     ON categories.id = matches.latest_category_id
                     AND categories.is_deleted = false
+                -- Children inherit the parent color, so the hint keeps the family color.
+                LEFT JOIN categories AS parent_categories
+                    ON parent_categories.id = categories.parent_id
                 WHERE matches.position = 1
                 ORDER BY matches.date DESC, matches.description ASC
                 LIMIT @limit;

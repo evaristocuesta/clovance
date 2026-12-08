@@ -322,6 +322,40 @@ public class DescriptionSuggestionsEndpointTests : TransactionIntegrationTestBas
     }
 
     [Fact]
+    public async Task GetSuggestions_ReturnsTheInheritedColorForAChildCategory()
+    {
+        AuthenticateAsAdminUser();
+        var account = await CreateAssetAccountAsync();
+        var marker = Guid.CreateVersion7().ToString("N");
+        var description = $"Mercadona-{marker}";
+
+        var parentResponse = await Client.PostAsJsonAsync(
+            "/api/categories",
+            new CreateCategoryCommand($"Everyday-{marker}", CategoryType.Expense, null, "#22C55E"),
+            TestContext.Current.CancellationToken);
+        parentResponse.EnsureSuccessStatusCode();
+        var parent = await ReadJsonAsync<CategoryDto>(parentResponse.Content);
+        Assert.NotNull(parent);
+
+        // Children inherit the parent's color, so the hint must not fall back to gray.
+        var childResponse = await Client.PostAsJsonAsync(
+            "/api/categories",
+            new CreateCategoryCommand($"Groceries-{marker}", CategoryType.Expense, parent!.Id, null),
+            TestContext.Current.CancellationToken);
+        childResponse.EnsureSuccessStatusCode();
+        var child = await ReadJsonAsync<CategoryDto>(childResponse.Content);
+        Assert.NotNull(child);
+
+        await CreateCategorizedTransactionAsync(
+            account.Id, -20m, TransactionType.Expense, description, new DateOnly(2026, 4, 10), child!.Id);
+
+        var suggestion = Assert.Single(await GetSuggestionsAsync(marker));
+
+        Assert.Equal(child.Id, suggestion.CategoryId);
+        Assert.Equal("#22C55E", suggestion.CategoryColor);
+    }
+
+    [Fact]
     public async Task GetSuggestions_WhenTheLatestCategoryIsArchived_ReturnsNullCategory()
     {
         AuthenticateAsAdminUser();
