@@ -53,11 +53,16 @@ public sealed class PostgresTransactionDescriptionSearch(ClovanceDbContext dbCon
                     SELECT
                         description,
                         date,
+                        category_id,
                         count(*) OVER (PARTITION BY lower(public.f_unaccent(description))) AS usage_count,
                         row_number() OVER (
                             PARTITION BY lower(public.f_unaccent(description))
                             ORDER BY date DESC, id DESC
-                        ) AS position
+                        ) AS position,
+                        first_value(category_id) OVER (
+                            PARTITION BY lower(public.f_unaccent(description))
+                            ORDER BY (category_id IS NULL) ASC, date DESC, id DESC
+                        ) AS latest_category_id
                     FROM transactions
                     WHERE lower(public.f_unaccent(description)) ILIKE lower(public.f_unaccent(@pattern)) ESCAPE '!'
                       AND type <> 'OpeningBalance'
@@ -66,10 +71,21 @@ public sealed class PostgresTransactionDescriptionSearch(ClovanceDbContext dbCon
                           OR type = @type
                       )
                 )
-                SELECT description, date AS last_used, usage_count
+                SELECT
+                    matches.description,
+                    matches.date AS last_used,
+                    matches.usage_count,
+                    categories.id AS category_id,
+                    categories.name AS category_name,
+                    categories.color AS category_color
                 FROM matches
-                WHERE position = 1
-                ORDER BY date DESC, description ASC
+                -- Archived categories are never suggested: the form must not preselect
+                -- something the API would reject on save.
+                LEFT JOIN categories
+                    ON categories.id = matches.latest_category_id
+                    AND categories.is_deleted = false
+                WHERE matches.position = 1
+                ORDER BY matches.date DESC, matches.description ASC
                 LIMIT @limit;
                 """;
 
@@ -89,7 +105,10 @@ public sealed class PostgresTransactionDescriptionSearch(ClovanceDbContext dbCon
                 {
                     Description = reader.GetString(0),
                     LastUsed = reader.GetFieldValue<DateOnly>(1),
-                    UsageCount = (int)reader.GetInt64(2)
+                    UsageCount = (int)reader.GetInt64(2),
+                    CategoryId = reader.IsDBNull(3) ? null : reader.GetGuid(3),
+                    CategoryName = reader.IsDBNull(4) ? null : reader.GetString(4),
+                    CategoryColor = reader.IsDBNull(5) ? null : reader.GetString(5)
                 });
             }
 

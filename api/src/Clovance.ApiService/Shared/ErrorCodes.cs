@@ -79,6 +79,31 @@ public static class ErrorCodes
         public const string AccountOpeningBalanceSignInvalid = "accounts.account.opening_balance.sign_invalid";
     }
 
+    public static class Categories
+    {
+        public const string CategoryIdRequired = "categories.id.required";
+        public const string CategoryNotFound = "categories.not_found";
+        public const string CategoryNameRequired = "categories.name.required";
+        public const string CategoryNameMaxLength = "categories.name.max_length";
+        public const string CategoryNameDuplicate = "categories.name.duplicate";
+        public const string CategoryTypeInvalid = "categories.type.invalid";
+        public const string CategoryParentNotFound = "categories.parent.not_found";
+        public const string CategoryParentArchived = "categories.parent.archived";
+        public const string CategoryParentTypeMismatch = "categories.parent.type_mismatch";
+        public const string CategoryMaxDepthExceeded = "categories.max_depth_exceeded";
+        public const string CategoryHasChildren = "categories.has_children";
+        public const string CategoryInUse = "categories.in_use";
+        public const string CategoryArchived = "categories.archived";
+        public const string CategoryAlreadyArchived = "categories.already_archived";
+        public const string CategoryColorInvalid = "categories.color.invalid";
+        public const string CategoryNotAllowedForType = "categories.not_allowed_for_transaction_type";
+        public const string CategoryNotAllowedForCreditCardPayment = "categories.not_allowed_for_credit_card_payment";
+        public const string CategoryTypeMismatch = "categories.transaction_type_mismatch";
+        public const string ReorderItemsRequired = "categories.reorder.items_required";
+        public const string ReorderItemIdRequired = "categories.reorder.item_id.required";
+        public const string ReorderSortOrderInvalid = "categories.reorder.sort_order.invalid";
+    }
+
     public static class Transactions
     {
         public const string TransactionIdRequired = "transactions.transaction.id_required";

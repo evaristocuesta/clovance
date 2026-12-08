@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Categories;
 using Clovance.ApiService.Domain.Transactions;
 using Clovance.ApiService.Features.Shared;
 using Clovance.ApiService.Infrastructure.Database;
@@ -60,6 +61,25 @@ public class CreateLoanPaymentCommandHandler : IHandler<CreateLoanPaymentCommand
             return Result<CreateLoanPaymentResult>.Failure(AppErrors.Accounts.InvalidAccount());
         }
 
+        if (command.CategoryId.HasValue && accountTo.Type == AccountType.CreditCard)
+        {
+            return Result<CreateLoanPaymentResult>.Failure(
+                AppErrors.Categories.NotAllowedForCreditCardPayment());
+        }
+
+        var categoryResult = await CategoryAssignment.ResolveAsync(
+            _context,
+            command.CategoryId,
+            CategoryType.Expense,
+            cancellationToken);
+
+        if (categoryResult.IsFailure)
+        {
+            return Result<CreateLoanPaymentResult>.Failure(categoryResult.Error!);
+        }
+
+        var category = categoryResult.Value;
+
         var loanPayment = Transaction.CreateLoanPayment(
             command.Amount,
             command.PrincipalAmount,
@@ -69,6 +89,9 @@ public class CreateLoanPaymentCommandHandler : IHandler<CreateLoanPaymentCommand
             command.Date,
             userId
         );
+
+        loanPayment.From.ChangeCategory(category?.Id, userId);
+        loanPayment.To.ChangeCategory(category?.Id, userId);
 
         await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
 
@@ -83,7 +106,7 @@ public class CreateLoanPaymentCommandHandler : IHandler<CreateLoanPaymentCommand
 
         return Result<CreateLoanPaymentResult>.Success(
             new CreateLoanPaymentResult(
-                loanPayment.From.ToDto(),
-                loanPayment.To.ToDto()));
+                loanPayment.From.ToDto(category: category),
+                loanPayment.To.ToDto(category: category)));
     }
 }

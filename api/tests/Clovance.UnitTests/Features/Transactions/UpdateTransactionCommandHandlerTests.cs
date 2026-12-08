@@ -1,4 +1,5 @@
-﻿using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Categories;
 using Clovance.ApiService.Domain.Transactions;
 using Clovance.ApiService.Features.Transactions;
 using Clovance.ApiService.Features.Transactions.UpdateTransaction;
@@ -63,7 +64,7 @@ public class UpdateTransactionCommandHandlerTests : TransactionHandlerTestBase
         Authenticate(userId);
 
         var result = await _handler.HandleAsync(
-            new UpdateTransactionCommand(new TransactionDto(Guid.NewGuid(), new DateOnly(2025, 6, 1), "Salary", 100m, null, TransactionType.Income, Guid.NewGuid(), "Checking", "EUR", null, 0)),
+            new UpdateTransactionCommand(new TransactionDto(Guid.NewGuid(), new DateOnly(2025, 6, 1), "Salary", 100m, null, TransactionType.Income, Guid.NewGuid(), "Checking", "EUR", null, null, null, null, null, null, 0)),
             TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
@@ -310,5 +311,122 @@ public class UpdateTransactionCommandHandlerTests : TransactionHandlerTestBase
         var stored = await Context.Transactions.SingleAsync(t => t.Id == transaction.Id, TestContext.Current.CancellationToken);
         Assert.Equal(TransactionType.Expense, stored.Type);
         Assert.Equal(-100m, stored.Amount.Value);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenCategoryMatchesType_AssignsIt()
+    {
+        var userId = Guid.CreateVersion7();
+        var account = CreateAccount("Checking", AccountType.Checking, "EUR", userId);
+        var category = CreateCategory("Salary", CategoryType.Income, userId);
+        Context.Accounts.Add(account);
+        Context.Categories.Add(category);
+
+        var transaction = Transaction.Create(100m, TransactionType.Income, "Initial salary", account.Id.Value, new DateOnly(2025, 5, 1), userId);
+        Context.Transactions.Add(transaction);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Authenticate(userId);
+
+        var result = await _handler.HandleAsync(
+            new UpdateTransactionCommand(transaction.ToDto(account.Name.Value, account.Currency.Code) with
+            {
+                CategoryId = category.Id.Value
+            }),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("Salary", result.Value.Transaction.CategoryName);
+
+        var stored = await Context.Transactions.SingleAsync(t => t.Id == transaction.Id, TestContext.Current.CancellationToken);
+        Assert.Equal(category.Id, stored.CategoryId);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenCategoryHasAnotherType_ReturnsTypeMismatch()
+    {
+        var userId = Guid.CreateVersion7();
+        var account = CreateAccount("Checking", AccountType.Checking, "EUR", userId);
+        var category = CreateCategory("Groceries", CategoryType.Expense, userId);
+        Context.Accounts.Add(account);
+        Context.Categories.Add(category);
+
+        var transaction = Transaction.Create(100m, TransactionType.Income, "Initial salary", account.Id.Value, new DateOnly(2025, 5, 1), userId);
+        Context.Transactions.Add(transaction);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Authenticate(userId);
+
+        var result = await _handler.HandleAsync(
+            new UpdateTransactionCommand(transaction.ToDto(account.Name.Value, account.Currency.Code) with
+            {
+                CategoryId = category.Id.Value
+            }),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(ErrorCodes.Categories.CategoryTypeMismatch, result.Error?.Code);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenClearingTheCategory_RemovesIt()
+    {
+        var userId = Guid.CreateVersion7();
+        var account = CreateAccount("Checking", AccountType.Checking, "EUR", userId);
+        var category = CreateCategory("Salary", CategoryType.Income, userId);
+        Context.Accounts.Add(account);
+        Context.Categories.Add(category);
+
+        var transaction = Transaction.Create(100m, TransactionType.Income, "Initial salary", account.Id.Value, new DateOnly(2025, 5, 1), userId);
+        transaction.ChangeCategory(category.Id, userId);
+        Context.Transactions.Add(transaction);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Authenticate(userId);
+
+        var result = await _handler.HandleAsync(
+            new UpdateTransactionCommand(transaction.ToDto(account.Name.Value, account.Currency.Code) with
+            {
+                CategoryId = null
+            }),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+
+        var stored = await Context.Transactions.SingleAsync(t => t.Id == transaction.Id, TestContext.Current.CancellationToken);
+        Assert.Null(stored.CategoryId);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenOpeningBalanceHasACategory_ReturnsNotAllowed()
+    {
+        var userId = Guid.CreateVersion7();
+        var account = CreateAccount("Checking", AccountType.Checking, "EUR", userId);
+        var category = CreateCategory("Salary", CategoryType.Income, userId);
+        Context.Accounts.Add(account);
+        Context.Categories.Add(category);
+
+        var transaction = Transaction.CreateOpeningBalance(100m, "Opening balance", account.Id.Value, new DateOnly(2025, 5, 1), userId);
+        Context.Transactions.Add(transaction);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        Authenticate(userId);
+
+        var result = await _handler.HandleAsync(
+            new UpdateTransactionCommand(transaction.ToDto(account.Name.Value, account.Currency.Code) with
+            {
+                CategoryId = category.Id.Value
+            }),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(ErrorCodes.Categories.CategoryNotAllowedForType, result.Error?.Code);
+    }
+
+    private static Category CreateCategory(string name, CategoryType type, Guid createdBy)
+    {
+        return Category.Create(
+            CategoryName.Create(name),
+            type,
+            parent: null,
+            color: null,
+            sortOrder: 0,
+            createdBy);
     }
 }

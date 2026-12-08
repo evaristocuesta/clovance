@@ -1,0 +1,236 @@
+<section class="bg-gray-50 p-3 sm:p-5 dark:bg-gray-900" *transloco="let t">
+  <div class="mx-auto w-full max-w-screen-xl px-2 sm:px-4 md:px-2 lg:px-12">
+    <div class="overflow-hidden rounded-2xl bg-white shadow-md dark:bg-gray-800">
+      <div class="border-b border-gray-200 px-4 py-5 dark:border-gray-700 sm:px-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h1
+            class="text-md font-semibold uppercase tracking-[0.2em] text-primary-600 dark:text-primary-400"
+          >
+            {{ t('categories.title') }}
+          </h1>
+          <div class="flex flex-wrap items-center gap-3">
+            <label
+              class="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-700 dark:text-gray-200"
+            >
+              <input
+                type="checkbox"
+                [checked]="includeArchived()"
+                (change)="toggleArchived($event)"
+                class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700"
+              />
+              {{ t('categories.showArchived') }}
+            </label>
+            <button
+              type="button"
+              (click)="onCreate('Expense')"
+              class="inline-flex items-center justify-center gap-2 text-white cursor-pointer bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800"
+            >
+              <app-icon name="circle-plus" class="w-5 h-5" />
+              {{ t('categories.actions.create') }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 sm:p-4 md:p-3 lg:p-6">
+        @if (errorMessage()) {
+          <p class="mb-4 text-sm text-red-600 dark:text-red-500">{{ t(errorMessage()) }}</p>
+        }
+
+        @if (loading()) {
+          <div
+            class="flex min-h-40 items-center justify-center rounded-2xl border border-gray-200 bg-gray-50 px-6 py-10 text-sm font-medium text-gray-500 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-400"
+          >
+            {{ t('categories.loading') }}
+          </div>
+        } @else if (!categories().length) {
+          <div
+            class="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-gray-50 px-6 py-10 text-center dark:border-gray-700 dark:bg-gray-900/40"
+          >
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+              {{ t('categories.empty') }}
+            </h2>
+            <button
+              type="button"
+              (click)="onCreate('Expense')"
+              class="mt-4 inline-flex items-center justify-center gap-2 text-white cursor-pointer bg-primary-700 hover:bg-primary-800 font-medium rounded-lg text-sm px-4 py-2 dark:bg-primary-600 dark:hover:bg-primary-700"
+            >
+              <app-icon name="circle-plus" class="w-5 h-5" />
+              {{ t('categories.actions.create') }}
+            </button>
+          </div>
+        } @else {
+          @for (section of sections(); track section.type) {
+            <div class="mb-8 last:mb-0">
+              <h2
+                class="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400"
+              >
+                {{
+                  t(
+                    section.type === 'Expense'
+                      ? 'categories.sections.expense'
+                      : 'categories.sections.income'
+                  )
+                }}
+              </h2>
+
+              @if (!section.groups.length) {
+                <p
+                  class="rounded-xl border border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400"
+                >
+                  {{ t('categories.emptySection') }}
+                </p>
+              } @else {
+                <ul class="space-y-2">
+                  @for (group of section.groups; track group.root.id; let rootIndex = $index) {
+                    <li
+                      class="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700"
+                      [class.opacity-60]="group.root.isArchived"
+                    >
+                      <div
+                        class="flex flex-wrap items-center gap-3 bg-gray-50 px-3 py-3 dark:bg-gray-900/40"
+                      >
+                        <span
+                          class="h-3 w-3 shrink-0 rounded-full"
+                          [style.background-color]="group.root.color || '#94A3B8'"
+                        ></span>
+                        <span class="flex-1 font-semibold text-gray-900 dark:text-white">{{
+                          group.root.name
+                        }}</span>
+                        <span class="text-xs text-gray-500 dark:text-gray-400">
+                          {{ t('categories.usageCount', { count: group.root.usageCount }) }}
+                        </span>
+
+                        @if (group.root.isArchived) {
+                          <button
+                            type="button"
+                            (click)="onRestore(group.root)"
+                            [attr.aria-label]="t('categories.actions.restore')"
+                            class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+                          >
+                            <app-icon name="arrow-up-from-bracket" class="h-4 w-4" />
+                            {{ t('categories.actions.restore') }}
+                          </button>
+                        } @else {
+                          <div class="flex items-center gap-1">
+                            <button
+                              type="button"
+                              (click)="moveRoot(section.type, rootIndex, -1)"
+                              [disabled]="rootIndex === 0"
+                              [attr.aria-label]="t('categories.actions.reorderUp')"
+                              class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-600 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-700"
+                            >
+                              ↑
+                            </button>
+                            <button
+                              type="button"
+                              (click)="moveRoot(section.type, rootIndex, 1)"
+                              [disabled]="rootIndex === section.groups.length - 1"
+                              [attr.aria-label]="t('categories.actions.reorderDown')"
+                              class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-600 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-700"
+                            >
+                              ↓
+                            </button>
+                            <button
+                              type="button"
+                              (click)="onEdit(group.root)"
+                              [attr.aria-label]="t('categories.actions.edit')"
+                              class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
+                            >
+                              <app-icon name="edit" class="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              (click)="onArchive(group.root)"
+                              [attr.aria-label]="t('categories.actions.archive')"
+                              class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30"
+                            >
+                              <app-icon name="trash-bin" class="h-4 w-4" />
+                            </button>
+                          </div>
+                        }
+                      </div>
+
+                      @if (group.children.length) {
+                        <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+                          @for (child of group.children; track child.id; let childIndex = $index) {
+                            <li
+                              class="flex flex-wrap items-center gap-3 px-3 py-2 pl-8 dark:bg-gray-800"
+                              [class.opacity-60]="child.isArchived"
+                            >
+                              <span
+                                class="h-2.5 w-2.5 shrink-0 rounded-full"
+                                [style.background-color]="
+                                  child.color || group.root.color || '#94A3B8'
+                                "
+                              ></span>
+                              <span class="flex-1 text-sm text-gray-900 dark:text-white">{{
+                                child.name
+                              }}</span>
+                              <span class="text-xs text-gray-500 dark:text-gray-400">
+                                {{ t('categories.usageCount', { count: child.usageCount }) }}
+                              </span>
+
+                              @if (child.isArchived) {
+                                <button
+                                  type="button"
+                                  (click)="onRestore(child)"
+                                  [attr.aria-label]="t('categories.actions.restore')"
+                                  class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+                                >
+                                  <app-icon name="arrow-up-from-bracket" class="h-4 w-4" />
+                                  {{ t('categories.actions.restore') }}
+                                </button>
+                              } @else {
+                                <div class="flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    (click)="moveChild(group.children, childIndex, -1)"
+                                    [disabled]="childIndex === 0"
+                                    [attr.aria-label]="t('categories.actions.reorderUp')"
+                                    class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-600 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-700"
+                                  >
+                                    ↑
+                                  </button>
+                                  <button
+                                    type="button"
+                                    (click)="moveChild(group.children, childIndex, 1)"
+                                    [disabled]="childIndex === group.children.length - 1"
+                                    [attr.aria-label]="t('categories.actions.reorderDown')"
+                                    class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-600 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-700"
+                                  >
+                                    ↓
+                                  </button>
+                                  <button
+                                    type="button"
+                                    (click)="onEdit(child)"
+                                    [attr.aria-label]="t('categories.actions.edit')"
+                                    class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700"
+                                  >
+                                    <app-icon name="edit" class="h-4 w-4" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    (click)="onArchive(child)"
+                                    [attr.aria-label]="t('categories.actions.archive')"
+                                    class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30"
+                                  >
+                                    <app-icon name="trash-bin" class="h-4 w-4" />
+                                  </button>
+                                </div>
+                              }
+                            </li>
+                          }
+                        </ul>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</section>

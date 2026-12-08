@@ -42,7 +42,14 @@ describe('TransactionService', () => {
     expect(request.request.params.get('limit')).toBe('5');
 
     const response: DescriptionSuggestion[] = [
-      { description: 'Mercadona', lastUsed: '2026-12-01', usageCount: 14 },
+      {
+        description: 'Mercadona',
+        lastUsed: '2026-12-01',
+        usageCount: 14,
+        categoryId: null,
+        categoryName: null,
+        categoryColor: null,
+      },
     ];
 
     request.flush(response);

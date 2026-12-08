@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Categories;
 using Clovance.ApiService.Domain.Transactions;
 using Clovance.ApiService.Features.Shared;
 using Clovance.ApiService.Infrastructure.Database;
@@ -40,6 +41,21 @@ public class CreateTransactionCommandHandler : IHandler<CreateTransactionCommand
             return Result<CreateTransactionResult>.Failure(AppErrors.Accounts.AccountNotFound());
         }
 
+        var requiredCategoryType = command.Type == TransactionType.Income
+            ? CategoryType.Income
+            : CategoryType.Expense;
+
+        var categoryResult = await CategoryAssignment.ResolveAsync(
+            _context,
+            command.CategoryId,
+            requiredCategoryType,
+            cancellationToken);
+
+        if (categoryResult.IsFailure)
+        {
+            return Result<CreateTransactionResult>.Failure(categoryResult.Error!);
+        }
+
         var transaction = await _context.Transactions.AddAsync(
             Transaction.Create(
                 command.Amount,
@@ -50,9 +66,12 @@ public class CreateTransactionCommandHandler : IHandler<CreateTransactionCommand
                 userId
             )
         );
-        
+
+        transaction.Entity.ChangeCategory(categoryResult.Value?.Id, userId);
+
         await _context.SaveChangesAsync(cancellationToken);
 
-        return Result<CreateTransactionResult>.Success(new CreateTransactionResult(transaction.Entity.ToDto()));
+        return Result<CreateTransactionResult>.Success(
+            new CreateTransactionResult(transaction.Entity.ToDto(category: categoryResult.Value)));
     }
 }

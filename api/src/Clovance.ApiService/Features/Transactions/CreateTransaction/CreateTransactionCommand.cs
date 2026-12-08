@@ -7,7 +7,8 @@ public sealed record CreateTransactionCommand(
     string Description,
     decimal Amount,
     TransactionType Type,
-    Guid AccountId);
+    Guid AccountId,
+    Guid? CategoryId = null);
 
 public sealed record CreateTransactionResult(
     TransactionDto Transaction);
