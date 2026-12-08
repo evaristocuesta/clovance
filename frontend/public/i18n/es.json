@@ -344,7 +344,14 @@
     "tabs": {
       "label": "Categoría del resumen",
       "assets": "Activos",
-      "liabilities": "Pasivos"
+      "liabilities": "Pasivos",
+      "categories": "Categorías"
+    },
+    "categories": {
+      "title": "Desglose por categoría",
+      "typeLabel": "Tipo de desglose",
+      "total": "Total",
+      "empty": "No hay movimientos en este mes."
     },
     "periodNavigator": {
       "previousMonth": "Mes anterior",

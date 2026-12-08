@@ -1,0 +1,80 @@
+<div
+  class="rounded-2xl border border-gray-200 bg-white p-2 shadow-sm sm:p-4 dark:border-gray-700 dark:bg-gray-800"
+  *transloco="let t"
+>
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <h3 class="text-sm font-semibold text-gray-800 dark:text-white">{{ title() }}</h3>
+
+    <div
+      class="inline-flex rounded-lg border border-gray-300 p-0.5 dark:border-gray-600"
+      role="group"
+      [attr.aria-label]="t('summary.categories.typeLabel')"
+    >
+      <button
+        type="button"
+        (click)="selectType('Expense')"
+        [attr.aria-pressed]="type() === 'Expense'"
+        class="rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer"
+        [class.bg-primary-700]="type() === 'Expense'"
+        [class.text-white]="type() === 'Expense'"
+        [class.text-gray-600]="type() !== 'Expense'"
+        [class.dark:text-gray-300]="type() !== 'Expense'"
+      >
+        {{ t('summary.charts.expenses') }}
+      </button>
+      <button
+        type="button"
+        (click)="selectType('Income')"
+        [attr.aria-pressed]="type() === 'Income'"
+        class="rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer"
+        [class.bg-primary-700]="type() === 'Income'"
+        [class.text-white]="type() === 'Income'"
+        [class.text-gray-600]="type() !== 'Income'"
+        [class.dark:text-gray-300]="type() !== 'Income'"
+      >
+        {{ t('summary.charts.income') }}
+      </button>
+    </div>
+  </div>
+
+  @if (slices().length) {
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="h-72 w-full" [attr.aria-label]="title()">
+        <app-echart [options]="options()"></app-echart>
+      </div>
+
+      <ul class="flex flex-col gap-1 self-center" role="list">
+        @for (slice of slices(); track slice.categoryId ?? 'uncategorized') {
+          <li class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm">
+            <span
+              class="h-2.5 w-2.5 shrink-0 rounded-full"
+              [style.background-color]="colorOf(slice)"
+            ></span>
+            <span class="min-w-0 flex-1 truncate text-gray-700 dark:text-gray-200">
+              {{ slice.name ?? uncategorizedLabel() }}
+            </span>
+            <span class="shrink-0 text-xs text-gray-500 dark:text-gray-400">
+              {{ formatPercentage(slice.percentage) }}
+            </span>
+            <span class="w-24 shrink-0 text-right font-medium text-gray-900 dark:text-white">
+              {{ formatAmount(slice.amount) }}
+            </span>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div
+      class="mt-3 flex items-center justify-between border-t border-gray-200 pt-2 text-sm dark:border-gray-700"
+    >
+      <span class="font-medium text-gray-600 dark:text-gray-300">{{
+        t('summary.categories.total')
+      }}</span>
+      <span class="font-semibold text-gray-900 dark:text-white">{{ formatAmount(total()) }}</span>
+    </div>
+  } @else {
+    <p class="py-10 text-center text-sm text-gray-500 dark:text-gray-400">
+      {{ t('summary.categories.empty') }}
+    </p>
+  }
+</div>

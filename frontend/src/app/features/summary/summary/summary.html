@@ -23,10 +23,20 @@
 					[class.dark:text-gray-300]="activeTab() !== 'liabilities'">
 					{{ t('summary.tabs.liabilities') }}
 				</button>
+				<button type="button" role="tab" id="summary-categories-tab"
+					[attr.aria-selected]="activeTab() === 'categories'" aria-controls="summary-content"
+					(click)="selectTab('categories')" class="rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer"
+					[class.bg-primary-700]="activeTab() === 'categories'"
+					[class.text-white]="activeTab() === 'categories'"
+					[class.text-gray-600]="activeTab() !== 'categories'"
+					[class.dark:text-gray-300]="activeTab() !== 'categories'">
+					{{ t('summary.tabs.categories') }}
+				</button>
 			</div>
 		</div>
 
 		<app-period-navigator [accounts]="summaryAccounts()" [currencyOptions]="currencies()"
+			[showViewMode]="activeTab() !== 'categories'" [showAccount]="activeTab() !== 'categories'"
 			(periodChange)="onPeriodChange($event)"></app-period-navigator>
 	</div>
 
@@ -35,16 +45,18 @@
 		[netWorth]="netWorth()" [previousNetWorth]="previousNetWorth()" [income]="currentIncome()"
 		[previousIncome]="previousIncome()" [expenses]="currentExpenses()" [previousExpenses]="previousExpenses()">
 	</app-kpi-cards>
-	} @else {
+	} @else if (activeTab() === 'liabilities') {
 	<app-liability-kpis [debt]="debt()" [previousDebt]="previousDebt()" [principalPaid]="principalPaid()"
 		[previousPrincipalPaid]="previousPrincipalPaid()" [newDebt]="newDebt()" [previousNewDebt]="previousNewDebt()"
 		[currency]="period().currency" [currencyOptions]="currencies()" [language]="language()">
 	</app-liability-kpis>
 	}
 
-	<div id="summary-content" role="tabpanel"
-		[attr.aria-labelledby]="activeTab() === 'assets' ? 'summary-assets-tab' : 'summary-liabilities-tab'"
-		class="flex flex-col gap-3">
+	<div id="summary-content" role="tabpanel" [attr.aria-labelledby]="activeTab() === 'assets'
+			? 'summary-assets-tab'
+			: activeTab() === 'liabilities'
+				? 'summary-liabilities-tab'
+				: 'summary-categories-tab'" class="flex flex-col gap-3">
 		@if (activeTab() === 'assets') {
 		<app-balance-chart [title]="t('summary.charts.assetBalanceTitle')" [points]="balancePoints()"
 			[accounts]="summaryAccounts()" [selectedAccountId]="selectedAccountId()" [currency]="period().currency"
@@ -60,7 +72,7 @@
 			[accounts]="summaryAccounts()">
 		</app-account-ranking>
 		}
-		} @else {
+		} @else if (activeTab() === 'liabilities') {
 		<app-balance-chart [title]="t('summary.liabilities.debtOverTimeTitle')" [points]="balancePoints()"
 			[accounts]="summaryAccounts()" [selectedAccountId]="selectedAccountId()" [currency]="period().currency"
 			[currencyOptions]="currencies()" [language]="language()"
@@ -76,6 +88,11 @@
 			[cashflowByAccount]="rankingCashflowByAccount()" [accounts]="summaryAccounts()">
 		</app-account-ranking>
 		}
+		} @else {
+		<app-category-breakdown [title]="t('summary.categories.title')" [slices]="categoryBreakdown()?.slices ?? []"
+			[total]="categoryBreakdown()?.total ?? 0" [type]="categoryType()" [currency]="period().currency"
+			[currencyOptions]="currencies()" [language]="language()"
+			(typeChange)="onCategoryTypeChange($event)"></app-category-breakdown>
 		}
 	</div>
 </div>

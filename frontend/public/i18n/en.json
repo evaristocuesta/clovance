@@ -344,7 +344,14 @@
     "tabs": {
       "label": "Summary category",
       "assets": "Assets",
-      "liabilities": "Liabilities"
+      "liabilities": "Liabilities",
+      "categories": "Categories"
+    },
+    "categories": {
+      "title": "Category breakdown",
+      "typeLabel": "Breakdown type",
+      "total": "Total",
+      "empty": "No transactions in this month."
     },
     "periodNavigator": {
       "previousMonth": "Previous month",
