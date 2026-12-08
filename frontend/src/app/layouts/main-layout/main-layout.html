@@ -116,6 +116,12 @@
               class="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">
               {{ t('summary.tabs.liabilities') }}
             </a>
+            <a routerLink="/summary" [queryParams]="{ tab: 'categories' }"
+              routerLinkActive="bg-gray-100 text-primary-700 dark:bg-gray-700 dark:text-primary-400"
+              [routerLinkActiveOptions]="{ queryParams: 'exact' }" data-drawer-hide="drawer-navigation"
+              class="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">
+              {{ t('summary.tabs.categories') }}
+            </a>
           </div>
         </li>
         <li>

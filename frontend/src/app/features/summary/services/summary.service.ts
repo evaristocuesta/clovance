@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+    GetCategoryBreakdownResult,
     GetDailyBalanceResult,
     GetDailyCashflowResult,
     GetMonthlyBalanceResult,
@@ -37,7 +38,13 @@ export class SummaryService {
         });
     }
 
-    private buildParams({ accountId, accountType, month, year, currency }: SummaryQueryParams): HttpParams {
+    getCategoryBreakdown(params: SummaryQueryParams = {}): Observable<GetCategoryBreakdownResult> {
+        return this.http.get<GetCategoryBreakdownResult>('/api/summary/category-breakdown', {
+            params: this.buildParams(params),
+        });
+    }
+
+    private buildParams({ accountId, accountType, month, year, currency, type }: SummaryQueryParams): HttpParams {
         let params = new HttpParams();
 
         if (accountId) params = params.set('accountId', accountId);
@@ -45,6 +52,7 @@ export class SummaryService {
         if (month != null) params = params.set('month', month);
         if (year != null) params = params.set('year', year);
         if (currency) params = params.set('currency', currency);
+        if (type) params = params.set('type', type);
 
         return params;
     }

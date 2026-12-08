@@ -53,10 +53,28 @@ export interface GetMonthlyCashflowResult {
   points: MonthlyCashflowPoint[];
 }
 
+export interface CategoryBreakdownSlice {
+  categoryId: string | null;
+  name: string | null;
+  color: string | null;
+  amount: number;
+  percentage: number;
+}
+
+export interface GetCategoryBreakdownResult {
+  year: number;
+  month: number;
+  type: 'Income' | 'Expense';
+  currency: string;
+  total: number;
+  slices: CategoryBreakdownSlice[];
+}
+
 export interface SummaryQueryParams {
   accountId?: string;
   accountType?: 'asset' | 'liability';
   month?: number;
   year?: number;
   currency?: string;
+  type?: 'Income' | 'Expense';
 }

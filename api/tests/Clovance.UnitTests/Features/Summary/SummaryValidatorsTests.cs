@@ -1,5 +1,6 @@
 ﻿using Clovance.ApiService.Features.Summary.GetDailyBalance;
 using Clovance.ApiService.Features.Summary.GetDailyCashflow;
+using Clovance.ApiService.Features.Summary.GetCategoryBreakdown;
 using Clovance.ApiService.Features.Summary.GetMonthlyBalance;
 using Clovance.ApiService.Features.Summary.GetMonthlyCashflow;
 using Clovance.ApiService.Features.Summary.Shared;
@@ -113,5 +114,39 @@ public class SummaryValidatorsTests
         Assert.Contains(dailyCashflow.Errors, e => e.ErrorCode == ErrorCodes.Accounts.AccountTypeInvalid);
         Assert.Contains(monthlyBalance.Errors, e => e.ErrorCode == ErrorCodes.Accounts.AccountTypeInvalid);
         Assert.Contains(monthlyCashflow.Errors, e => e.ErrorCode == ErrorCodes.Accounts.AccountTypeInvalid);
+    }
+
+    [Fact]
+    public void GetCategoryBreakdownValidator_WhenParametersAreInvalid_ReturnsErrors()
+    {
+        var validator = new GetCategoryBreakdownValidator();
+
+        var result = validator.Validate(new GetCategoryBreakdownQuery(
+            Month: 0,
+            Year: 2025,
+            Currency: "XYZ",
+            Type: "Transfer"));
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, e => e.ErrorCode == ErrorCodes.Transactions.MonthInvalidRange);
+        Assert.Contains(result.Errors, e => e.ErrorCode == ErrorCodes.Accounts.AccountCurrencyInvalid);
+        Assert.Contains(result.Errors, e => e.ErrorCode == ErrorCodes.Categories.CategoryTypeInvalid);
+    }
+
+    [Theory]
+    [InlineData("Income")]
+    [InlineData("expense")]
+    [InlineData(null)]
+    public void GetCategoryBreakdownValidator_AcceptsIncomeAndExpense(string? type)
+    {
+        var validator = new GetCategoryBreakdownValidator();
+
+        var result = validator.Validate(new GetCategoryBreakdownQuery(
+            Month: 5,
+            Year: 2025,
+            Currency: "EUR",
+            Type: type));
+
+        Assert.True(result.IsValid);
     }
 }

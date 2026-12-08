@@ -15,6 +15,7 @@
 	</div>
 
 	<div class="flex flex-wrap items-center gap-2">
+		@if (showViewMode()) {
 		<div class="inline-flex rounded-lg border border-gray-300 p-0.5 dark:border-gray-600" role="group">
 			<button type="button" (click)="setViewMode('monthly')"
 				class="rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer"
@@ -29,6 +30,7 @@
 				{{ t('summary.periodNavigator.daily') }}
 			</button>
 		</div>
+		}
 
 		@if (currencies().length > 1) {
 		<select [value]="currency()" [attr.aria-label]="t('summary.periodNavigator.currency')"
@@ -41,6 +43,7 @@
 		</select>
 		}
 
+		@if (showAccount()) {
 		<select [attr.aria-label]="t('summary.periodNavigator.account')"
 			(change)="onAccountChange($any($event.target).value)"
 			class="block rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs text-gray-900 focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
@@ -49,5 +52,6 @@
 			<option [value]="account.id">{{ account.name }}</option>
 			}
 		</select>
+		}
 	</div>
 </div>
