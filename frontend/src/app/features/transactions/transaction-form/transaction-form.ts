@@ -1,7 +1,11 @@
 import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { Transaction } from '../models/transaction.model';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { SaveTransactionDto, TransactionService } from '../services/transaction.service';
+import {
+  SaveTransactionDto,
+  TransactionService,
+  DescriptionSuggestion,
+} from '../services/transaction.service';
 import { catchError, firstValueFrom, of } from 'rxjs';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -38,6 +42,14 @@ export interface TransactionFormData {
 })
 export class TransactionForm implements OnInit {
   errorMessage = signal('');
+
+  /** True once the user changes the category picker explicitly, including "Uncategorized". */
+  readonly categoryTouched = signal(false);
+  readonly suggestedCategory = signal<{
+    id: string;
+    name: string;
+    color: string | null;
+  } | null>(null);
 
   transaction = signal<Transaction & { categoryId: string }>({
     id: '',
@@ -86,7 +98,43 @@ export class TransactionForm implements OnInit {
       if (category && category.type !== type) {
         this.transaction.update((value) => ({ ...value, categoryId: '' }));
       }
+
+      const suggested = this.suggestedCategory();
+
+      if (suggested) {
+        const suggestedCategory = this.categories().find(
+          (candidate) => candidate.id === suggested.id,
+        );
+        const noLongerSelected = this.transaction().categoryId !== suggested.id;
+        const typeNoLongerMatches = !!suggestedCategory && suggestedCategory.type !== type;
+
+        if (noLongerSelected || typeNoLongerMatches) {
+          this.suggestedCategory.set(null);
+        }
+      }
     });
+  }
+
+  onSuggestionSelected(suggestion: DescriptionSuggestion): void {
+    // Never preselect while editing: the stored category is authoritative. An explicit
+    // choice always wins over the history.
+    if (this.data?.transaction || this.categoryTouched() || !suggestion.categoryId) {
+      return;
+    }
+
+    const categoryId = suggestion.categoryId;
+
+    this.transaction.update((value) => ({ ...value, categoryId }));
+    this.suggestedCategory.set({
+      id: categoryId,
+      name: suggestion.categoryName ?? '',
+      color: suggestion.categoryColor,
+    });
+  }
+
+  onCategoryChange(): void {
+    this.categoryTouched.set(true);
+    this.suggestedCategory.set(null);
   }
 
   ngOnInit(): void {

@@ -562,6 +562,7 @@
     "accountRequired": "La cuenta es obligatoria",
     "categoryLabel": "Categoría",
     "uncategorized": "Sin categoría",
+    "suggestedFromHistory": "Sugerida del historial",
     "typeLabel": "Tipo",
     "typePlaceholder": "Selecciona un tipo",
     "typeRequired": "El tipo es obligatorio",

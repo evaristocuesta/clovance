@@ -4,6 +4,7 @@ import { Account } from '@features/accounts/models/account.model';
 import { Transaction } from '../models/transaction.model';
 import { LoanPayment } from '../models/loan-payment.model';
 import {
+  DescriptionSuggestion,
   SaveLoanPaymentCommand,
   TransactionService,
   UpdateLoanPaymentCommand,
@@ -43,6 +44,14 @@ export interface LoanPaymentFormData {
 })
 export class LoanPaymentForm implements OnInit {
   errorMessage = signal('');
+
+  /** True once the user changes the category picker explicitly, including "Uncategorized". */
+  readonly categoryTouched = signal(false);
+  readonly suggestedCategory = signal<{
+    id: string;
+    name: string;
+    color: string | null;
+  } | null>(null);
 
   /** The pair being edited. Holds the versions the save is checked against. */
   loanPaymentLegs = signal<{ toTransaction: Transaction; fromTransaction: Transaction } | null>(
@@ -102,7 +111,36 @@ export class LoanPaymentForm implements OnInit {
       if (!this.showCategory() && this.loanPayment().categoryId) {
         this.loanPayment.update((value) => ({ ...value, categoryId: '' }));
       }
+
+      if (!this.showCategory() && this.suggestedCategory()) {
+        this.suggestedCategory.set(null);
+      }
     });
+  }
+
+  protected onSuggestionSelected(suggestion: DescriptionSuggestion): void {
+    if (
+      this.data?.fromTransaction ||
+      !this.showCategory() ||
+      this.categoryTouched() ||
+      !suggestion.categoryId
+    ) {
+      return;
+    }
+
+    const categoryId = suggestion.categoryId;
+
+    this.loanPayment.update((value) => ({ ...value, categoryId }));
+    this.suggestedCategory.set({
+      id: categoryId,
+      name: suggestion.categoryName ?? '',
+      color: suggestion.categoryColor,
+    });
+  }
+
+  protected onCategoryChange(): void {
+    this.categoryTouched.set(true);
+    this.suggestedCategory.set(null);
   }
 
   ngOnInit(): void {

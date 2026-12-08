@@ -39,6 +39,9 @@ export interface DescriptionSuggestion {
     description: string;
     lastUsed: string;
     usageCount: number;
+    categoryId: string | null;
+    categoryName: string | null;
+    categoryColor: string | null;
 }
 
 export interface SaveTransactionDto {

@@ -25,7 +25,8 @@
                 {{ t('transactions.descriptionLabel') }}
             </label>
             <app-description-autocomplete [formField]="loanPaymentForm.description" type="LoanPayment"
-                [submitting]="loanPaymentForm().submitting()" />
+                [submitting]="loanPaymentForm().submitting()"
+                (suggestionSelected)="onSuggestionSelected($event)" />
 
             @if (loanPaymentForm.description().touched() && loanPaymentForm.description().errors().length &&
             loanPaymentForm.description().errors()[0].message) {
@@ -116,7 +117,15 @@
                 {{ t('transactions.categoryLabel') }}
             </label>
             <app-category-picker id="category" [formField]="loanPaymentForm.categoryId" type="Expense"
-                [categories]="categories()" placeholderKey="transactions.uncategorized" />
+                [categories]="categories()" (selectionChange)="onCategoryChange()"
+                placeholderKey="transactions.uncategorized" />
+            @if (suggestedCategory(); as suggested) {
+            <p class="mt-2 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                <span class="h-2.5 w-2.5 rounded-full"
+                    [style.background-color]="suggested.color || '#94A3B8'"></span>
+                {{ t('transactions.suggestedFromHistory') }} · {{ suggested.name }}
+            </p>
+            }
         </div>
         }
 

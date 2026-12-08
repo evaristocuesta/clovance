@@ -562,6 +562,7 @@
     "accountRequired": "Account is required",
     "categoryLabel": "Category",
     "uncategorized": "Uncategorized",
+    "suggestedFromHistory": "Suggested from history",
     "typeLabel": "Type",
     "typePlaceholder": "Select a type",
     "typeRequired": "Type is required",

@@ -1,7 +1,16 @@
 using System.Net;
+using System.Net.Http.Json;
 using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Categories;
 using Clovance.ApiService.Domain.Transactions;
+using Clovance.ApiService.Features.Categories;
+using Clovance.ApiService.Features.Categories.CreateCategory;
+using Clovance.ApiService.Features.Transactions;
+using Clovance.ApiService.Features.Transactions.CreateTransaction;
 using Clovance.ApiService.Features.Transactions.DescriptionSuggestions;
+using Clovance.ApiService.Infrastructure.Database;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Clovance.IntegrationTests.Features.Transactions;
 
@@ -232,6 +241,7 @@ public class DescriptionSuggestionsEndpointTests : TransactionIntegrationTestBas
 
     [Theory]
     [InlineData("query=a")]
+    [InlineData("type=Expense")] // missing query string
     [InlineData("query=merc&limit=0")]
     [InlineData("query=merc&limit=21")]
     [InlineData("query=merc&type=NotAType")]
@@ -282,5 +292,118 @@ public class DescriptionSuggestionsEndpointTests : TransactionIntegrationTestBas
         Assert.NotNull(suggestions);
 
         return suggestions!;
+    }
+
+    [Fact]
+    public async Task GetSuggestions_ReturnsTheCategoryOfTheLatestCategorizedTransaction()
+    {
+        AuthenticateAsAdminUser();
+        var account = await CreateAssetAccountAsync();
+        var marker = Guid.CreateVersion7().ToString("N");
+        var description = $"Mercadona-{marker}";
+        var category = await CreateCategoryAsync($"Groceries-{marker}", CategoryType.Expense);
+
+        // Older but categorized.
+        await CreateCategorizedTransactionAsync(
+            account.Id, -20m, TransactionType.Expense, description, new DateOnly(2026, 1, 10), category.Id);
+
+        // Newer but uncategorized: the suggestion's date must come from this row, while the
+        // category must come from the latest categorized one.
+        await CreateTransactionAsync(
+            account.Id, -30m, TransactionType.Expense, description, new DateOnly(2026, 1, 20));
+
+        var suggestion = Assert.Single(await GetSuggestionsAsync(marker));
+
+        Assert.Equal(description, suggestion.Description);
+        Assert.Equal(new DateOnly(2026, 1, 20), suggestion.LastUsed);
+        Assert.Equal(category.Id, suggestion.CategoryId);
+        Assert.Equal(category.Name, suggestion.CategoryName);
+        Assert.Equal(category.Color, suggestion.CategoryColor);
+    }
+
+    [Fact]
+    public async Task GetSuggestions_WhenTheLatestCategoryIsArchived_ReturnsNullCategory()
+    {
+        AuthenticateAsAdminUser();
+        var account = await CreateAssetAccountAsync();
+        var marker = Guid.CreateVersion7().ToString("N");
+        var description = $"Mercadona-{marker}";
+        var category = await CreateCategoryAsync($"Groceries-{marker}", CategoryType.Expense);
+
+        await CreateCategorizedTransactionAsync(
+            account.Id, -20m, TransactionType.Expense, description, new DateOnly(2026, 2, 10), category.Id);
+        await CreateTransactionAsync(
+            account.Id, -30m, TransactionType.Expense, description, new DateOnly(2026, 2, 20));
+
+        using (var scope = Services.CreateScope())
+        {
+            // The public archive flow reassigns the transactions, so a guarded state where
+            // a row still points at an archived category can only be arranged directly.
+            var dbContext = scope.ServiceProvider.GetRequiredService<ClovanceDbContext>();
+            await dbContext.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE categories SET is_deleted = true, deleted_at = now() WHERE id = {category.Id}",
+                TestContext.Current.CancellationToken);
+        }
+
+        var suggestion = Assert.Single(await GetSuggestionsAsync(marker));
+
+        Assert.Equal(description, suggestion.Description);
+        Assert.Null(suggestion.CategoryId);
+        Assert.Null(suggestion.CategoryName);
+    }
+
+    [Fact]
+    public async Task GetSuggestions_RespectsTheTypeOfTheCategory()
+    {
+        AuthenticateAsAdminUser();
+        var account = await CreateAssetAccountAsync();
+        var marker = Guid.CreateVersion7().ToString("N");
+        var description = $"Refund-{marker}";
+        var incomeCategory = await CreateCategoryAsync($"Salary-{marker}", CategoryType.Income);
+
+        await CreateCategorizedTransactionAsync(
+            account.Id, 100m, TransactionType.Income, description, new DateOnly(2026, 3, 1), incomeCategory.Id);
+        await CreateTransactionAsync(
+            account.Id, -25m, TransactionType.Expense, description, new DateOnly(2026, 3, 2));
+
+        var expenseSuggestion = Assert.Single(await GetSuggestionsAsync(marker, TransactionType.Expense));
+
+        Assert.Null(expenseSuggestion.CategoryId);
+    }
+
+    private async Task<CategoryDto> CreateCategoryAsync(string name, CategoryType type)
+    {
+        var response = await Client.PostAsJsonAsync(
+            "/api/categories",
+            new CreateCategoryCommand(name, type, null, null),
+            TestContext.Current.CancellationToken);
+
+        response.EnsureSuccessStatusCode();
+
+        var category = await ReadJsonAsync<CategoryDto>(response.Content);
+        Assert.NotNull(category);
+
+        return category!;
+    }
+
+    private async Task<TransactionDto> CreateCategorizedTransactionAsync(
+        Guid accountId,
+        decimal amount,
+        TransactionType type,
+        string description,
+        DateOnly date,
+        Guid categoryId)
+    {
+        var response = await Client.PostAsJsonAsync(
+            "/api/transactions",
+            new CreateTransactionCommand(date, description, amount, type, accountId, categoryId),
+            TestContext.Current.CancellationToken);
+
+        response.EnsureSuccessStatusCode();
+
+        var transaction = await ReadJsonAsync<TransactionDto>(response.Content);
+        Assert.NotNull(transaction);
+
+        return transaction!;
     }
 }
