@@ -38,14 +38,14 @@
   </div>
 
   @if (slices().length) {
-    <div class="grid gap-4 md:grid-cols-2">
-      <div class="h-72 w-full" [attr.aria-label]="title()">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div class="h-72 w-full min-w-0" [attr.aria-label]="title()">
         <app-echart [options]="options()"></app-echart>
       </div>
 
-      <ul class="flex flex-col gap-1 self-center" role="list">
+      <ul class="flex w-full min-w-0 flex-col gap-1 self-center" role="list">
         @for (slice of slices(); track slice.categoryId ?? 'uncategorized') {
-          <li class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm">
+          <li class="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-sm">
             <span
               class="h-2.5 w-2.5 shrink-0 rounded-full"
               [style.background-color]="colorOf(slice)"
@@ -56,7 +56,9 @@
             <span class="shrink-0 text-xs text-gray-500 dark:text-gray-400">
               {{ formatPercentage(slice.percentage) }}
             </span>
-            <span class="w-24 shrink-0 text-right font-medium text-gray-900 dark:text-white">
+            <span
+              class="shrink-0 whitespace-nowrap text-right font-medium tabular-nums text-gray-900 dark:text-white"
+            >
               {{ formatAmount(slice.amount) }}
             </span>
           </li>
