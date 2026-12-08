@@ -28,6 +28,7 @@ export const routes: Routes = [
             { path: 'transactions', loadComponent: () => import('@features/transactions/transactions/transactions').then(m => m.Transactions) }, 
             { path: 'summary', loadComponent: () => import('@features/summary/summary/summary').then(m => m.Summary) }, 
             { path: 'users', canActivate: [adminGuard], loadComponent: () => import('@features/auth/users/users').then(m => m.Users) }, 
+            { path: 'categories', canActivate: [adminGuard], loadComponent: () => import('@features/categories/categories/categories').then(m => m.Categories) }, 
             { path: 'account-settings', loadComponent: () => import('@features/auth/account-settings/account-settings').then(m => m.AccountSettings) },
             { path: '', redirectTo: 'transactions', pathMatch: 'full'}
         ]

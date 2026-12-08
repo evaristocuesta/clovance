@@ -216,12 +216,97 @@
     },
     "userMenu": {
       "accountSettings": "Configuración cuenta",
+      "categories": "Categorías",
       "users": "Usuarios",
       "logout": "Cerrar sesión"
     },
     "topbar": {
       "toggleSidebar": "Alternar barra lateral",
       "openUserMenu": "Abrir menú de usuario"
+    }
+  },
+  "categories": {
+    "title": "Categorías",
+    "loading": "Cargando categorías...",
+    "empty": "Todavía no hay categorías",
+    "emptySection": "Todavía no hay categorías en esta sección.",
+    "showArchived": "Mostrar archivadas",
+    "usageCount": "{{count}} transacciones",
+    "saved": "Categoría guardada",
+    "archivedMessage": "Categoría archivada",
+    "restored": "Categoría restaurada",
+    "serverError": "Ha ocurrido un error al procesar la categoría. Inténtalo de nuevo más tarde.",
+    "not_found": "La categoría no existe.",
+    "in_use": "Esta categoría se usa en transacciones. Elige una categoría a la que moverlas.",
+    "has_children": "Archiva o mueve primero las subcategorías.",
+    "archived": "Las categorías archivadas no se pueden usar.",
+    "already_archived": "La categoría ya está archivada.",
+    "max_depth_exceeded": "Las categorías solo pueden anidarse un nivel.",
+    "transaction_type_mismatch": "El tipo de la categoría no coincide con el tipo de la transacción.",
+    "not_allowed_for_transaction_type": "Este tipo de transacción no admite categoría.",
+    "not_allowed_for_credit_card_payment": "La liquidación de una tarjeta no se puede categorizar.",
+    "name": {
+      "required": "El nombre es obligatorio.",
+      "max_length": "El nombre no puede superar los 100 caracteres.",
+      "duplicate": "Ya existe una categoría con este nombre en este nivel."
+    },
+    "type": {
+      "invalid": "Selecciona un tipo de categoría válido."
+    },
+    "parent": {
+      "not_found": "La categoría padre no existe.",
+      "type_mismatch": "La categoría padre debe tener el mismo tipo.",
+      "archived": "Restaura primero la categoría padre."
+    },
+    "color": {
+      "invalid": "Selecciona un color válido."
+    },
+    "id": {
+      "required": "La categoría es obligatoria."
+    },
+    "reorder": {
+      "items_required": "Selecciona al menos una categoría.",
+      "item_id": {
+        "required": "Cada elemento necesita una categoría."
+      },
+      "sort_order": {
+        "invalid": "El orden no puede ser negativo."
+      }
+    },
+    "sections": {
+      "income": "Ingresos",
+      "expense": "Gastos"
+    },
+    "actions": {
+      "create": "Nueva categoría",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "edit": "Editar",
+      "archive": "Archivar",
+      "restore": "Restaurar",
+      "reorderUp": "Subir",
+      "reorderDown": "Bajar"
+    },
+    "form": {
+      "createTitle": "Nueva categoría",
+      "editTitle": "Editar categoría",
+      "name": "Nombre",
+      "type": "Tipo",
+      "parent": "Categoría padre",
+      "noParent": "Nivel superior",
+      "color": "Color"
+    },
+    "confirmArchive": {
+      "title": "Archivar categoría",
+      "message": "¿Archivar {{name}}? Dejará de estar disponible para nuevas transacciones."
+    },
+    "reassign": {
+      "title": "Mover transacciones",
+      "message": "{{name}} se usa en {{count}} transacciones. Elige a dónde moverlas antes de archivarla.",
+      "target": "Moverlas a",
+      "placeholder": "Selecciona una categoría",
+      "confirm": "Mover y archivar",
+      "cancel": "Cancelar"
     }
   },
   "users": {
@@ -437,6 +522,9 @@
       "descriptionMaxLength": "El texto de búsqueda no puede superar los 250 caracteres",
       "dateToAndDateFromRequired": "Selecciona ambas fechas: desde y hasta",
       "invalidDateRange": "La fecha desde no puede ser mayor que la fecha hasta",
+      "category": "Categoría",
+      "allCategories": "Todas las categorías",
+      "includeSubcategories": "Incluir subcategorías",
       "apply": "Filtrar",
       "clear": "Limpiar"
     },
@@ -472,6 +560,8 @@
     "accountLabel": "Cuenta",
     "accountPlaceholder": "Selecciona una cuenta",
     "accountRequired": "La cuenta es obligatoria",
+    "categoryLabel": "Categoría",
+    "uncategorized": "Sin categoría",
     "typeLabel": "Tipo",
     "typePlaceholder": "Selecciona un tipo",
     "typeRequired": "El tipo es obligatorio",

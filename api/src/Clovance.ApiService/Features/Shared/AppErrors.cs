@@ -119,6 +119,66 @@ public static class AppErrors
                 "A loan or mortgage opening balance cannot be positive.");
     }
 
+    public static class Categories
+    {
+        public static Error CategoryNotFound() =>
+            CreateNotFound(ErrorCodes.Categories.CategoryNotFound, "Category not found.");
+
+        public static Error NameDuplicate() =>
+            CreateConflict(
+                ErrorCodes.Categories.CategoryNameDuplicate,
+                "A category with the same name already exists at this level.");
+
+        public static Error ParentNotFound() =>
+            CreateBadRequest(ErrorCodes.Categories.CategoryParentNotFound, "Parent category not found.");
+
+        public static Error ParentTypeMismatch() =>
+            CreateBadRequest(
+                ErrorCodes.Categories.CategoryParentTypeMismatch,
+                "A parent category must have the same type as its child.");
+
+        public static Error ParentArchived() =>
+            CreateConflict(
+                ErrorCodes.Categories.CategoryParentArchived,
+                "The parent category is archived. Restore it first.");
+
+        public static Error MaxDepthExceeded() =>
+            CreateBadRequest(
+                ErrorCodes.Categories.CategoryMaxDepthExceeded,
+                "Categories can only be nested one level deep.");
+
+        public static Error HasChildren() =>
+            CreateConflict(
+                ErrorCodes.Categories.CategoryHasChildren,
+                "A category with active children cannot be archived.");
+
+        public static Error InUse() =>
+            CreateConflict(
+                ErrorCodes.Categories.CategoryInUse,
+                "The category is in use. Provide a category to reassign its transactions to.");
+
+        public static Error Archived() =>
+            CreateBadRequest(ErrorCodes.Categories.CategoryArchived, "Archived categories cannot be used.");
+
+        public static Error AlreadyArchived() =>
+            CreateConflict(ErrorCodes.Categories.CategoryAlreadyArchived, "The category is already archived.");
+
+        public static Error NotAllowedForTransactionType() =>
+            CreateBadRequest(
+                ErrorCodes.Categories.CategoryNotAllowedForType,
+                "This transaction type cannot have a category.");
+
+        public static Error NotAllowedForCreditCardPayment() =>
+            CreateBadRequest(
+                ErrorCodes.Categories.CategoryNotAllowedForCreditCardPayment,
+                "A credit card payment cannot have a category.");
+
+        public static Error TypeMismatch() =>
+            CreateBadRequest(
+                ErrorCodes.Categories.CategoryTypeMismatch,
+                "The category type does not match the transaction type.");
+    }
+
     public static class Transactions
     {
         public static Error TransactionNotFound() =>

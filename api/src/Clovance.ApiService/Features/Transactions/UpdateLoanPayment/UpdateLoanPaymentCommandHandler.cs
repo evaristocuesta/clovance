@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Categories;
 using Clovance.ApiService.Domain.Transactions;
 using Clovance.ApiService.Features.Shared;
 using Clovance.ApiService.Infrastructure.Database;
@@ -78,6 +79,25 @@ public class UpdateLoanPaymentCommandHandler : IHandler<UpdateLoanPaymentCommand
             return Result<UpdateLoanPaymentResult>.Failure(AppErrors.Accounts.InvalidAccount());
         }
 
+        if (command.CategoryId.HasValue && accountTo.Type == AccountType.CreditCard)
+        {
+            return Result<UpdateLoanPaymentResult>.Failure(
+                AppErrors.Categories.NotAllowedForCreditCardPayment());
+        }
+
+        var categoryResult = await CategoryAssignment.ResolveAsync(
+            _context,
+            command.CategoryId,
+            CategoryType.Expense,
+            cancellationToken);
+
+        if (categoryResult.IsFailure)
+        {
+            return Result<UpdateLoanPaymentResult>.Failure(categoryResult.Error!);
+        }
+
+        var category = categoryResult.Value;
+
         var fromTransaction = transaction.Amount.Value < 0 ? transaction : relatedTransaction;
 
         fromTransaction.ChangeDate(TransactionDate.Create(command.Date), userId);
@@ -85,6 +105,7 @@ public class UpdateLoanPaymentCommandHandler : IHandler<UpdateLoanPaymentCommand
         fromTransaction.ChangePrincipalAmount(TransactionPrincipalAmount.Create(Math.Abs(command.PrincipalAmount) * -1), userId);
         fromTransaction.ChangeDescription(TransactionDescription.Create(command.Description), userId);
         fromTransaction.MoveToAccount(AccountId.Create(command.FromAccountId), userId);
+        fromTransaction.ChangeCategory(category?.Id, userId);
 
         _context.Transactions.Update(fromTransaction);
 
@@ -94,6 +115,7 @@ public class UpdateLoanPaymentCommandHandler : IHandler<UpdateLoanPaymentCommand
         toTransaction.ChangeAmount(TransactionAmount.Create(Math.Abs(command.PrincipalAmount)), userId);
         toTransaction.ChangeDescription(TransactionDescription.Create(command.Description), userId);
         toTransaction.MoveToAccount(AccountId.Create(command.ToAccountId), userId);
+        toTransaction.ChangeCategory(category?.Id, userId);
 
         _context.Transactions.Update(toTransaction);
 
@@ -114,8 +136,8 @@ public class UpdateLoanPaymentCommandHandler : IHandler<UpdateLoanPaymentCommand
 
         return Result<UpdateLoanPaymentResult>.Success(new UpdateLoanPaymentResult
         (
-            FromTransaction: fromTransaction.ToDto(),
-            ToTransaction: toTransaction.ToDto()
+            FromTransaction: fromTransaction.ToDto(category: category),
+            ToTransaction: toTransaction.ToDto(category: category)
         ));
     }
 }

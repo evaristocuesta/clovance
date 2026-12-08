@@ -216,12 +216,97 @@
     },
     "userMenu": {
       "accountSettings": "Account settings",
+      "categories": "Categories",
       "users": "Users",
       "logout": "Logout"
     },
     "topbar": {
       "toggleSidebar": "Toggle sidebar",
       "openUserMenu": "Open user menu"
+    }
+  },
+  "categories": {
+    "title": "Categories",
+    "loading": "Loading categories...",
+    "empty": "No categories yet",
+    "emptySection": "No categories in this section yet.",
+    "showArchived": "Show archived",
+    "usageCount": "{{count}} transactions",
+    "saved": "Category saved",
+    "archivedMessage": "Category archived",
+    "restored": "Category restored",
+    "serverError": "An error occurred while processing the category. Please try again later.",
+    "not_found": "The category does not exist.",
+    "in_use": "This category is used by transactions. Choose a category to move them to.",
+    "has_children": "Archive or move the subcategories first.",
+    "archived": "Archived categories cannot be used.",
+    "already_archived": "The category is already archived.",
+    "max_depth_exceeded": "Categories can only be nested one level deep.",
+    "transaction_type_mismatch": "The category type does not match the transaction type.",
+    "not_allowed_for_transaction_type": "This transaction type cannot have a category.",
+    "not_allowed_for_credit_card_payment": "A credit card bill cannot be categorized.",
+    "name": {
+      "required": "Name is required.",
+      "max_length": "Name cannot exceed 100 characters.",
+      "duplicate": "A category with this name already exists at this level."
+    },
+    "type": {
+      "invalid": "Select a valid category type."
+    },
+    "parent": {
+      "not_found": "The parent category does not exist.",
+      "type_mismatch": "A parent category must have the same type.",
+      "archived": "Restore the parent category first."
+    },
+    "color": {
+      "invalid": "Select a valid color."
+    },
+    "id": {
+      "required": "The category is required."
+    },
+    "reorder": {
+      "items_required": "Select at least one category.",
+      "item_id": {
+        "required": "Every item needs a category."
+      },
+      "sort_order": {
+        "invalid": "The order cannot be negative."
+      }
+    },
+    "sections": {
+      "income": "Income",
+      "expense": "Expense"
+    },
+    "actions": {
+      "create": "New category",
+      "save": "Save",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "archive": "Archive",
+      "restore": "Restore",
+      "reorderUp": "Move up",
+      "reorderDown": "Move down"
+    },
+    "form": {
+      "createTitle": "New category",
+      "editTitle": "Edit category",
+      "name": "Name",
+      "type": "Type",
+      "parent": "Parent category",
+      "noParent": "Top level",
+      "color": "Color"
+    },
+    "confirmArchive": {
+      "title": "Archive category",
+      "message": "Archive {{name}}? It will no longer be available for new transactions."
+    },
+    "reassign": {
+      "title": "Move transactions",
+      "message": "{{name}} is used by {{count}} transactions. Choose where to move them before archiving it.",
+      "target": "Move them to",
+      "placeholder": "Select a category",
+      "confirm": "Move and archive",
+      "cancel": "Cancel"
     }
   },
   "users": {
@@ -437,6 +522,9 @@
       "descriptionMaxLength": "Search text must be 250 characters or fewer",
       "dateToAndDateFromRequired": "Select both From and To dates",
       "invalidDateRange": "The From date cannot be later than the To date",
+      "category": "Category",
+      "allCategories": "All categories",
+      "includeSubcategories": "Include subcategories",
       "apply": "Filter",
       "clear": "Clear"
     },
@@ -472,6 +560,8 @@
     "accountLabel": "Account",
     "accountPlaceholder": "Select an account",
     "accountRequired": "Account is required",
+    "categoryLabel": "Category",
+    "uncategorized": "Uncategorized",
     "typeLabel": "Type",
     "typePlaceholder": "Select a type",
     "typeRequired": "Type is required",

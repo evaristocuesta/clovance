@@ -50,6 +50,14 @@
             </li>
             @if (authService.isAdmin()) {
             <li>
+              <a routerLink="/categories" (click)="closeUserMenu()"
+                class="flex items-center p-2 block w-full text-left py-2 px-4 text-sm cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">
+                <app-icon name="sort-horizontal" class="w-6 h-6 text-gray-800 dark:text-white">
+                </app-icon>
+                <span class="flex-1 ml-3 text-left whitespace-nowrap">{{ t('mainLayout.userMenu.categories') }}</span>
+              </a>
+            </li>
+            <li>
               <a routerLink="/users" (click)="closeUserMenu()"
                 class="flex items-center p-2 block w-full text-left py-2 px-4 text-sm cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">
                 <app-icon name="users" class="w-6 h-6 text-gray-800 dark:text-white">

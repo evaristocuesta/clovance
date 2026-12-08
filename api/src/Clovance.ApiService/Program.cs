@@ -1,5 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 using Clovance.ApiService.Exceptions;
+using Clovance.ApiService.Features.Categories;
 using Clovance.ApiService.Features.Shared;
 using Clovance.ApiService.Infrastructure.Auth.Jwt;
 using Clovance.ApiService.Infrastructure.Auth.PasswordReset;
@@ -15,6 +16,7 @@ using Clovance.ApiService.Infrastructure.RateLimiting;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 
@@ -137,6 +139,14 @@ if (app.Environment.IsDevelopment())
 using var scope = app.Services.CreateScope();
 var dbContext = scope.ServiceProvider.GetRequiredService<ClovanceDbContext>();
 await dbContext.Database.MigrateAsync();
+
+var localizationOptions = scope.ServiceProvider
+    .GetRequiredService<IOptions<RequestLocalizationOptions>>()
+    .Value;
+await DefaultCategoryBackfill.SeedAsync(
+    dbContext,
+    localizationOptions.DefaultRequestCulture.UICulture.TwoLetterISOLanguageName,
+    CancellationToken.None);
 
 // Map endpoints
 app.RegisterApiEndpointsFromAssembly(typeof(Program).Assembly);

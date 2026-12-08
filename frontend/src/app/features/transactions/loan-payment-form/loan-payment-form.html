@@ -110,6 +110,16 @@
             }
         </div>
 
+        @if (showCategory()) {
+        <div class="pb-4">
+            <label for="category" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                {{ t('transactions.categoryLabel') }}
+            </label>
+            <app-category-picker id="category" [formField]="loanPaymentForm.categoryId" type="Expense"
+                [categories]="categories()" placeholderKey="transactions.uncategorized" />
+        </div>
+        }
+
         @if (errorMessage()) {
         <p class="text-sm text-red-600 dark:text-red-500">
             {{ t(errorMessage()) }}

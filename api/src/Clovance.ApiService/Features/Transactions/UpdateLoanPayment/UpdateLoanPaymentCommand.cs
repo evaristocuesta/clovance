@@ -8,7 +8,8 @@ public sealed record UpdateLoanPaymentRequest(
     Guid FromAccountId,
     Guid ToAccountId,
     uint Version,
-    uint RelatedVersion);
+    uint RelatedVersion,
+    Guid? CategoryId = null);
 
 public sealed record UpdateLoanPaymentCommand(
     Guid TransactionId,
@@ -19,7 +20,8 @@ public sealed record UpdateLoanPaymentCommand(
     Guid FromAccountId,
     Guid ToAccountId,
     uint Version,
-    uint RelatedVersion);
+    uint RelatedVersion,
+    Guid? CategoryId = null);
 
 public sealed record UpdateLoanPaymentResult(
     TransactionDto FromTransaction,

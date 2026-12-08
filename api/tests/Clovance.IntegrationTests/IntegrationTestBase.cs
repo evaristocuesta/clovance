@@ -26,6 +26,7 @@ public abstract class IntegrationTestBase : IClassFixture<AspireFixture>
 
     protected HttpClient Client => _fixture.Client;
     protected HttpClient CreateClient(bool handleCookies = true) => _fixture.CreateClient(handleCookies);
+    protected IServiceProvider Services => _fixture.Services;
     private IJwtTokenService _jwtTokenService => _fixture.JwtTokenService;
 
     protected IntegrationTestBase(

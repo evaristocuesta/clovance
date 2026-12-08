@@ -1,8 +1,10 @@
-﻿using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Categories;
 using Clovance.ApiService.Domain.Transactions;
 using Clovance.ApiService.Features.Transactions.UpdateLoanPayment;
 using Clovance.ApiService.Shared;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using NSubstitute;
 
 namespace Clovance.UnitTests.Features.Transactions;
@@ -223,5 +225,90 @@ public class UpdateLoanPaymentCommandHandlerTests : TransactionHandlerTestBase
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorCodes.Common.StaleData, result.Error?.Code);
         Assert.Equal(StatusCodes.Status409Conflict, result.Error?.StatusCode);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenCategoryIsAnExpense_AssignsItToBothLegs()
+    {
+        var userId = Guid.CreateVersion7();
+        var fromAccount = CreateAccount("Checking", AccountType.Checking, "EUR", userId);
+        var toAccount = CreateAccount("Mortgage", AccountType.Mortgage, "EUR", userId);
+        var category = CreateCategory("Rent/Mortgage", CategoryType.Expense, userId);
+
+        Context.Accounts.AddRange(fromAccount, toAccount);
+        Context.Categories.Add(category);
+
+        var payment = CreateLoanPaymentPair(fromAccount.Id.Value, toAccount.Id.Value, 400m, 150m, "Mortgage payment", new DateOnly(2025, 7, 1), userId);
+        Context.Transactions.AddRange(payment.From, payment.To);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        Authenticate(userId);
+
+        var result = await _handler.HandleAsync(
+            new UpdateLoanPaymentCommand(
+                payment.From.Id.Value,
+                new DateOnly(2025, 7, 10),
+                "Updated mortgage payment",
+                600m,
+                250m,
+                fromAccount.Id.Value,
+                toAccount.Id.Value,
+                payment.From.Xmin,
+                payment.To.Xmin,
+                category.Id.Value),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(category.Id.Value, result.Value.FromTransaction.CategoryId);
+        Assert.Equal(category.Id.Value, result.Value.ToTransaction.CategoryId);
+
+        var legs = await Context.Transactions.ToListAsync(TestContext.Current.CancellationToken);
+        Assert.All(legs, leg => Assert.Equal(category.Id, leg.CategoryId));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenDestinationIsCreditCardAndCategoryIsSet_ReturnsNotAllowed()
+    {
+        var userId = Guid.CreateVersion7();
+        var fromAccount = CreateAccount("Checking", AccountType.Checking, "EUR", userId);
+        var toAccount = CreateAccount("Credit card", AccountType.CreditCard, "EUR", userId);
+        var category = CreateCategory("Rent/Mortgage", CategoryType.Expense, userId);
+
+        Context.Accounts.AddRange(fromAccount, toAccount);
+        Context.Categories.Add(category);
+
+        var payment = CreateLoanPaymentPair(fromAccount.Id.Value, toAccount.Id.Value, 400m, 150m, "Card bill", new DateOnly(2025, 7, 1), userId);
+        Context.Transactions.AddRange(payment.From, payment.To);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        Authenticate(userId);
+
+        var result = await _handler.HandleAsync(
+            new UpdateLoanPaymentCommand(
+                payment.From.Id.Value,
+                new DateOnly(2025, 7, 10),
+                "Card bill",
+                600m,
+                250m,
+                fromAccount.Id.Value,
+                toAccount.Id.Value,
+                payment.From.Xmin,
+                payment.To.Xmin,
+                category.Id.Value),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(ErrorCodes.Categories.CategoryNotAllowedForCreditCardPayment, result.Error?.Code);
+    }
+
+    private static Category CreateCategory(string name, CategoryType type, Guid createdBy)
+    {
+        return Category.Create(
+            CategoryName.Create(name),
+            type,
+            parent: null,
+            color: null,
+            sortOrder: 0,
+            createdBy);
     }
 }

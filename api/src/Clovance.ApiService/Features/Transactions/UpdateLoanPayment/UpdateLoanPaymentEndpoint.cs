@@ -22,6 +22,7 @@ public class UpdateLoanPaymentEndpoint : IApiEndPoint
                 PrincipalAmount: request.PrincipalAmount,
                 FromAccountId: request.FromAccountId,
                 ToAccountId: request.ToAccountId,
+                CategoryId: request.CategoryId,
                 Version: request.Version,
                 RelatedVersion: request.RelatedVersion
             );

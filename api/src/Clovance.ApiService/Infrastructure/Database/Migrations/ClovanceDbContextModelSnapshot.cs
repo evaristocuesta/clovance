@@ -94,6 +94,94 @@ namespace Clovance.ApiService.Infrastructure.Database.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Clovance.ApiService.Domain.Categories.Category", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Color")
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("color");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("uuid")
+                        .HasColumnName("modified_by");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("parent_id");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.Property<uint>("Xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_categories");
+
+                    b.HasIndex("ParentId", "SortOrder")
+                        .HasDatabaseName("ix_categories_parent_id_sort_order");
+
+                    b.HasIndex("Type", "ParentId")
+                        .HasDatabaseName("ix_categories_type_parent_id");
+
+                    b.HasIndex("Type", "ParentId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_categories_type_parent_id_name")
+                        .HasFilter("is_deleted = false");
+
+                    b.ToTable("categories", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_categories_type_is_valid", "type IN ('Income', 'Expense')");
+                        });
+                });
+
             modelBuilder.Entity("Clovance.ApiService.Domain.RefreshTokens.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -155,6 +243,10 @@ namespace Clovance.ApiService.Infrastructure.Database.Migrations
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("amount");
 
+                    b.Property<Guid?>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -206,6 +298,9 @@ namespace Clovance.ApiService.Infrastructure.Database.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_transactions");
+
+                    b.HasIndex("CategoryId")
+                        .HasDatabaseName("ix_transactions_category_id");
 
                     b.HasIndex("RelatedTransactionId")
                         .IsUnique()
@@ -547,6 +642,17 @@ namespace Clovance.ApiService.Infrastructure.Database.Migrations
                     b.ToTable("identity_user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Clovance.ApiService.Domain.Categories.Category", b =>
+                {
+                    b.HasOne("Clovance.ApiService.Domain.Categories.Category", "Parent")
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_categories_categories_parent_id");
+
+                    b.Navigation("Parent");
+                });
+
             modelBuilder.Entity("Clovance.ApiService.Domain.Transactions.Transaction", b =>
                 {
                     b.HasOne("Clovance.ApiService.Domain.Accounts.Account", "Account")
@@ -556,12 +662,20 @@ namespace Clovance.ApiService.Infrastructure.Database.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_transactions_accounts_account_id");
 
+                    b.HasOne("Clovance.ApiService.Domain.Categories.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_transactions_categories_category_id");
+
                     b.HasOne("Clovance.ApiService.Domain.Transactions.Transaction", null)
                         .WithOne()
                         .HasForeignKey("Clovance.ApiService.Domain.Transactions.Transaction", "RelatedTransactionId")
                         .HasConstraintName("fk_transactions_transactions_related_transaction_id");
 
                     b.Navigation("Account");
+
+                    b.Navigation("Category");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
