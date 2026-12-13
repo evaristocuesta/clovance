@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { combineLatest, distinctUntilChanged, map, switchMap } from 'rxjs';
+import { combineLatest, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AccountService } from '@features/accounts/services/account.service';
@@ -12,13 +12,14 @@ import { LiabilityKpis } from '../liability-kpis/liability-kpis';
 import { BalanceChart } from '../balance-chart/balance-chart';
 import { CashflowChart } from '../cashflow-chart/cashflow-chart';
 import { AccountRanking } from '../account-ranking/account-ranking';
+import { CategoryBreakdown } from '../category-breakdown/category-breakdown';
 import { SummaryPeriod } from '../models/summary-period.model';
 import { BalanceChartPoint, CashflowChartPoint } from '../models/summary-chart.model';
 import { SummaryTab, getSummaryAccounts, toBalanceViewPoints, toCashflowViewPoints } from '../utils/summary-view.utils';
 
 @Component({
   selector: 'app-summary',
-  imports: [TranslocoDirective, PeriodNavigator, KpiCards, LiabilityKpis, BalanceChart, CashflowChart, AccountRanking],
+  imports: [TranslocoDirective, PeriodNavigator, KpiCards, LiabilityKpis, BalanceChart, CashflowChart, AccountRanking, CategoryBreakdown],
   templateUrl: './summary.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './summary.css',
@@ -39,12 +40,17 @@ export class Summary {
   });
   protected readonly activeTab = toSignal(
     this.route.queryParamMap.pipe(
-      map((params): SummaryTab => params.get('tab') === 'liabilities' ? 'liabilities' : 'assets'),
+      map((params): SummaryTab => {
+        const tab = params.get('tab');
+        return tab === 'liabilities' || tab === 'categories' ? tab : 'assets';
+      }),
     ),
     { initialValue: 'assets' },
   );
   protected readonly summaryAccounts = computed(() => getSummaryAccounts(this.accounts(), this.activeTab()));
   private readonly accountType = computed(() => this.activeTab() === 'liabilities' ? 'liability' : 'asset');
+
+  protected readonly categoryType = signal<'Income' | 'Expense'>('Expense');
 
   private readonly today = new Date();
   protected readonly period = signal<SummaryPeriod>({
@@ -92,6 +98,26 @@ export class Summary {
   );
 
   protected readonly selectedAccountId = computed(() => this.period().accountId);
+
+  private readonly categoryBreakdown$ = combineLatest([
+    this.period$,
+    toObservable(this.categoryType),
+    toObservable(this.activeTab),
+  ]).pipe(
+    switchMap(([period, type, tab]) => {
+      if (tab !== 'categories') return of(null);
+
+      return this.summaryService.getCategoryBreakdown({
+        accountId: period.accountId ?? undefined,
+        month: period.month,
+        year: period.year,
+        currency: period.currency,
+        type,
+      });
+    }),
+  );
+
+  protected readonly categoryBreakdown = toSignal(this.categoryBreakdown$, { initialValue: null });
 
   protected readonly balancePoints = computed<BalanceChartPoint[]>(() => {
     if (this.period().viewMode === 'daily') {
@@ -171,7 +197,11 @@ export class Summary {
     this.period.set(period);
   }
 
-  protected selectTab(tab: 'assets' | 'liabilities'): void {
+  protected onCategoryTypeChange(type: 'Income' | 'Expense'): void {
+    this.categoryType.set(type);
+  }
+
+  protected selectTab(tab: SummaryTab): void {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { tab },

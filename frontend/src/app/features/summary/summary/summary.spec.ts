@@ -5,6 +5,7 @@ import { Summary } from './summary';
 import { AccountRanking } from '../account-ranking/account-ranking';
 import { BalanceChart } from '../balance-chart/balance-chart';
 import { CashflowChart } from '../cashflow-chart/cashflow-chart';
+import { CategoryBreakdown } from '../category-breakdown/category-breakdown';
 import { AccountService } from '@features/accounts/services/account.service';
 import { SummaryService } from '../services/summary.service';
 
@@ -30,6 +31,7 @@ describe('Summary', () => {
             getMonthlyCashflow: () => of({ points: [] }),
             getDailyBalance: () => of({ dailyBalance: [] }),
             getDailyCashflow: () => of({ dailyClashFlow: [] }),
+            getCategoryBreakdown: () => of({ year: 2026, month: 1, type: 'Expense', currency: 'EUR', total: 0, slices: [] }),
           },
         },
       ],
@@ -39,6 +41,7 @@ describe('Summary', () => {
       .overrideComponent(BalanceChart, { set: { template: '', imports: [] } })
       .overrideComponent(CashflowChart, { set: { template: '', imports: [] } })
       .overrideComponent(AccountRanking, { set: { template: '', imports: [] } })
+      .overrideComponent(CategoryBreakdown, { set: { template: '', imports: [] } })
       .compileComponents();
 
     fixture = TestBed.createComponent(Summary);

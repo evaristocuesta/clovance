@@ -19,20 +19,20 @@ public class GetTransactionByIdQueryHandler : IHandler<GetTransactionByIdQuery, 
         var transaction = await _dbContext
             .Transactions
             .AsNoTracking()
-            .Where(t => t.Id == TransactionId.Create(command.Id))
-            .Join(
-                _dbContext.Accounts.AsNoTracking(),
-                transaction => transaction.AccountId,
-                account => account.Id,
-                (transaction, account) => transaction.ToDto(account.Name.Value, account.Currency.Code)
-             )
-            .FirstOrDefaultAsync(cancellationToken);
+            .Include(t => t.Account)
+            .Include(t => t.Category)
+                .ThenInclude(c => c!.Parent)
+            .FirstOrDefaultAsync(t => t.Id == TransactionId.Create(command.Id), cancellationToken);
 
         if (transaction is null)
         {
             return Result<GetTransactionByIdResult>.Failure(AppErrors.Transactions.TransactionNotFound());
         }
 
-        return Result<GetTransactionByIdResult>.Success(new GetTransactionByIdResult(transaction));
+        var transactionDto = transaction.ToDto(
+            transaction.Account.Name.Value,
+            transaction.Account.Currency.Code);
+
+        return Result<GetTransactionByIdResult>.Success(new GetTransactionByIdResult(transactionDto));
     }
 }

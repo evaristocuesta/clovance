@@ -18,6 +18,8 @@ export class PeriodNavigator {
 
   readonly accounts = input<Account[]>([]);
   readonly currencyOptions = input<Currency[]>([]);
+  readonly showViewMode = input(true);
+  readonly showAccount = input(true);
   readonly periodChange = output<SummaryPeriod>();
 
   private readonly today = new Date();

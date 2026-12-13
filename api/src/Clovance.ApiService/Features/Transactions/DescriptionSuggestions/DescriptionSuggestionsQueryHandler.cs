@@ -17,7 +17,13 @@ public sealed class DescriptionSuggestionsQueryHandler(ITransactionDescriptionSe
             cancellationToken);
 
         IReadOnlyList<DescriptionSuggestionDto> suggestions = rows
-            .Select(row => new DescriptionSuggestionDto(row.Description, row.LastUsed, row.UsageCount))
+            .Select(row => new DescriptionSuggestionDto(
+                row.Description,
+                row.LastUsed,
+                row.UsageCount,
+                row.CategoryId,
+                row.CategoryName,
+                row.CategoryColor))
             .ToList();
 
         return Result<IReadOnlyList<DescriptionSuggestionDto>>.Success(suggestions);

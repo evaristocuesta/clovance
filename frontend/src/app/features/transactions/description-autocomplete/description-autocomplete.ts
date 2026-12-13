@@ -52,6 +52,8 @@ export class DescriptionAutocomplete implements FormValueControl<string> {
   readonly touched = input(false);
   /** Marks the field as touched when focus leaves the control. */
   readonly touch = output<void>();
+  /** Emits the chosen suggestion so the form can reuse its last category. */
+  readonly suggestionSelected = output<DescriptionSuggestion>();
 
   private readonly transactionService = inject(TransactionService);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
@@ -152,6 +154,7 @@ export class DescriptionAutocomplete implements FormValueControl<string> {
     this.selectedDescription = suggestion.description;
     this.value.set(suggestion.description);
     this.close();
+    this.suggestionSelected.emit(suggestion);
   }
 
   /**

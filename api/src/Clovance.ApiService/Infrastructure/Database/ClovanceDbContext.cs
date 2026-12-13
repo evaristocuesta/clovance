@@ -1,4 +1,5 @@
 ﻿using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Categories;
 using Clovance.ApiService.Domain.RefreshTokens;
 using Clovance.ApiService.Domain.Transactions;
 using Clovance.ApiService.Domain.UserInvitations;
@@ -12,6 +13,8 @@ public sealed class ClovanceDbContext(DbContextOptions<ClovanceDbContext> option
     : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
 {
     public DbSet<Account> Accounts => Set<Account>();
+
+    public DbSet<Category> Categories => Set<Category>();
 
     public DbSet<Transaction> Transactions => Set<Transaction>();
 
