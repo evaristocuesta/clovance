@@ -29,7 +29,7 @@ public static class TransactionSummaryQueries
             .ToListAsync(ct);
 
         var uniqueCurrencies = raw.Select(t => t.Currency.Code).Distinct().ToList();
-        var exchangeRates = await GetExchangeRatesForCurrenciesAsync(uniqueCurrencies, targetCurrency, currencyConverter, ct);
+        var exchangeRates = await GetExchangeRatesAsync(uniqueCurrencies, targetCurrency, currencyConverter, ct);
 
         return raw
             .GroupBy(t => new { t.Date, t.AccountId })
@@ -68,7 +68,7 @@ public static class TransactionSummaryQueries
             .ToListAsync(ct);
 
         var uniqueCurrencies = raw.Select(t => t.Currency.Code).Distinct().ToList();
-        var exchangeRates = await GetExchangeRatesForCurrenciesAsync(uniqueCurrencies, targetCurrency, currencyConverter, ct);
+        var exchangeRates = await GetExchangeRatesAsync(uniqueCurrencies, targetCurrency, currencyConverter, ct);
 
         return raw
             .GroupBy(t => t.AccountId)
@@ -82,7 +82,7 @@ public static class TransactionSummaryQueries
                 });
     }
 
-    private static async Task<Dictionary<string, decimal>> GetExchangeRatesForCurrenciesAsync(
+    public static async Task<Dictionary<string, decimal>> GetExchangeRatesAsync(
         List<string> currencies,
         string targetCurrency,
         ICurrencyConverter currencyConverter,

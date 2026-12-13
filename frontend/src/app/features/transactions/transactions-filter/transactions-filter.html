@@ -40,6 +40,34 @@
 				[placeholder]="t('transactions.filters.descriptionPlaceholder')"
 				class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
 		</div>
+
+		<div>
+			<label for="transaction-category"
+				class="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">
+				{{ t('transactions.filters.category') }}
+			</label>
+			<select id="transaction-category" [formField]="filterForm.categoryId"
+				class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+				<option value="">{{ t('transactions.filters.allCategories') }}</option>
+				@for (group of categoryGroups(); track group.root.id) {
+				<optgroup [label]="group.root.name">
+					<option [value]="group.root.id">{{ group.root.name }}</option>
+					@for (child of group.children; track child.id) {
+					<option [value]="child.id">{{ child.name }}</option>
+					}
+				</optgroup>
+				}
+			</select>
+		</div>
+
+		<div class="flex items-end">
+			<label class="inline-flex cursor-pointer items-center gap-2 pb-2 text-sm text-gray-700 dark:text-gray-200">
+				<input id="transaction-include-subcategories" type="checkbox"
+					[formField]="filterForm.includeSubcategories"
+					class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700">
+				{{ t('transactions.filters.includeSubcategories') }}
+			</label>
+		</div>
 	</div>
 
 	<div class="mt-3 flex flex-wrap items-center justify-end gap-2">

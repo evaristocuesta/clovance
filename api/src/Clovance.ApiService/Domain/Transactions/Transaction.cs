@@ -1,4 +1,5 @@
 ﻿using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Categories;
 using Clovance.ApiService.Domain.Shared;
 
 namespace Clovance.ApiService.Domain.Transactions;
@@ -53,6 +54,10 @@ public sealed class Transaction : AuditableEntityBase<TransactionId>
     public TransactionDate Date { get; private set; } = null!;
 
     public TransactionId? RelatedTransactionId { get; private set; }
+
+    public CategoryId? CategoryId { get; private set; }
+
+    public Category? Category { get; private set; }
 
     // PostgreSQL system column used as the optimistic concurrency token. The database
     // bumps it on every update to the row, so application code only ever reads it.
@@ -265,6 +270,17 @@ public sealed class Transaction : AuditableEntityBase<TransactionId>
     public void ChangeRelatedTransactionId(TransactionId? relatedTransactionId)
     {
         RelatedTransactionId = relatedTransactionId;
+    }
+
+    public void ChangeCategory(CategoryId? categoryId, Guid modifiedBy)
+    {
+        if (CategoryId == categoryId)
+        {
+            return;
+        }
+
+        CategoryId = categoryId;
+        MarkAsModified(modifiedBy);
     }
 
     public void MoveToAccount(AccountId accountId, Guid modifiedBy)

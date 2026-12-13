@@ -25,6 +25,11 @@ public class UpdateTransactionEndpoint : IApiEndPoint
                     AccountName: string.Empty,
                     Currency: string.Empty,
                     RelatedTransactionId: null,
+                    CategoryId: request.CategoryId,
+                    CategoryName: null,
+                    CategoryColor: null,
+                    ParentCategoryId: null,
+                    ParentCategoryName: null,
                     Version: request.Version
                 )
             );

@@ -11,6 +11,8 @@ public class GetTransactionsEndpoint : IApiEndPoint
             DateOnly? dateTo,
             Guid? accountId,
             string? description,
+            Guid? categoryId,
+            bool? includeSubcategories,
             DateOnly? cursorDate,
             Guid? cursorId,
             int? pageSize,
@@ -25,7 +27,9 @@ public class GetTransactionsEndpoint : IApiEndPoint
                 description,
                 cursorDate,
                 cursorId,
-                pageSize ?? 30);
+                pageSize ?? 30,
+                categoryId,
+                includeSubcategories ?? false);
 
             var result = await handler.HandleAsync(query, cancellationToken);
 
@@ -39,6 +43,6 @@ public class GetTransactionsEndpoint : IApiEndPoint
         .RequireAuthorization()
         .WithName("GetTransactions")
         .WithSummary("Get Transactions")
-        .WithDescription("Get a paginated list of transactions with optional filtering by year, month, account ID, and description.");
+        .WithDescription("Get a paginated list of transactions with optional filtering by date, account, description, and category.");
     }
 }

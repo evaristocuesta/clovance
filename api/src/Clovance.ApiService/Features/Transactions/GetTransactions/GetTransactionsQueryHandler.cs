@@ -1,4 +1,5 @@
 ﻿using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Categories;
 using Clovance.ApiService.Domain.Transactions;
 using Clovance.ApiService.Features.Shared;
 using Clovance.ApiService.Infrastructure.Database;
@@ -41,6 +42,29 @@ public class GetTransactionsQueryHandler : IHandler<GetTransactionsQuery, Result
             query = query.Where(transaction => matchingIds.Contains(transaction.Id));
         }
 
+        if (request.CategoryId.HasValue)
+        {
+            var categoryId = CategoryId.Create(request.CategoryId.Value);
+
+            if (request.IncludeSubcategories)
+            {
+                var childIds = await _dbContext
+                    .Categories
+                    .AsNoTracking()
+                    .Where(c => c.ParentId == categoryId)
+                    .Select(c => c.Id)
+                    .ToListAsync(cancellationToken);
+
+                query = query.Where(t =>
+                    t.CategoryId == categoryId ||
+                    (t.CategoryId.HasValue && childIds.Contains(t.CategoryId.Value)));
+            }
+            else
+            {
+                query = query.Where(t => t.CategoryId == categoryId);
+            }
+        }
+
         // Stable order: date desc, and as a tiebreaker Id desc (to ensure the cursor is unique)
         query = query.OrderByDescending(t => t.Date).ThenByDescending(t => t.Id);
 
@@ -54,15 +78,16 @@ public class GetTransactionsQueryHandler : IHandler<GetTransactionsQuery, Result
         }
 
         // Request one more to know if there are more pages, without doing a separate Count
-        var rows = await query
+        var transactions = await query
             .Take(request.PageSize + 1)
-            .Join(
-                _dbContext.Accounts.AsNoTracking(),
-                transaction => transaction.AccountId,
-                account => account.Id,
-                (transaction, account) => transaction.ToDto(account.Name.Value, account.Currency.Code)
-             )
+            .Include(t => t.Account)
+            .Include(t => t.Category)
+                .ThenInclude(c => c!.Parent)
             .ToListAsync(cancellationToken);
+
+        var rows = transactions
+            .Select(t => t.ToDto(t.Account.Name.Value, t.Account.Currency.Code))
+            .ToList();
 
         var hasMore = rows.Count > request.PageSize;
         var items = hasMore ? rows.Take(request.PageSize).ToList() : rows;

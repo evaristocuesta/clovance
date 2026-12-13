@@ -1,4 +1,5 @@
 ﻿using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Categories;
 using Clovance.ApiService.Domain.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -81,6 +82,14 @@ public sealed class TransactionConfiguration : IEntityTypeConfiguration<Transact
 
         builder.HasIndex(x => new { x.AccountId, x.Date });
 
+        builder.Property(x => x.CategoryId)
+            .HasConversion(
+                id => id != null ? id.Value.Value : (Guid?)null,
+                value => value.HasValue ? CategoryId.Create(value.Value) : (CategoryId?)null)
+            .IsRequired(false);
+
+        builder.HasIndex(x => x.CategoryId);
+
         // The description search index is a functional trigram index over the accent- and
         // case-insensitive expression. EF Core cannot model expression indexes, so it is
         // created in AddAccentInsensitiveDescriptionSearch instead of here.
@@ -88,6 +97,11 @@ public sealed class TransactionConfiguration : IEntityTypeConfiguration<Transact
         builder.HasOne(x => x.Account)
             .WithMany()
             .HasForeignKey(x => x.AccountId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.Category)
+            .WithMany()
+            .HasForeignKey(x => x.CategoryId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne<Transaction>()

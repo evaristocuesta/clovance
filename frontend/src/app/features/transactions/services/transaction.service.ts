@@ -8,6 +8,8 @@ export interface TransactionFilters {
     dateTo?: string | null;
     accountId?: string | null;
     description?: string | null;
+    categoryId?: string | null;
+    includeSubcategories?: boolean | null;
     cursorDate?: string | null;
     cursorId?: string | null;
     pageSize?: number | null;
@@ -37,6 +39,9 @@ export interface DescriptionSuggestion {
     description: string;
     lastUsed: string;
     usageCount: number;
+    categoryId: string | null;
+    categoryName: string | null;
+    categoryColor: string | null;
 }
 
 export interface SaveTransactionDto {
@@ -45,6 +50,7 @@ export interface SaveTransactionDto {
     amount: number;
     type: 'Income' | 'Expense' | 'Transfer' | 'OpeningBalance' | 'LoanPayment';
     accountId: string;
+    categoryId?: string | null;
     /** Version the edit was based on. Only sent when updating an existing transaction. */
     version?: number;
 }
@@ -75,6 +81,7 @@ export interface SaveLoanPaymentCommand {
     principalAmount: number;
     fromAccountId: string;
     toAccountId: string;
+    categoryId?: string | null;
 }
 
 export interface UpdateLoanPaymentCommand extends SaveLoanPaymentCommand {
@@ -110,6 +117,11 @@ export class TransactionService {
 
         if (filters.description) {
             params = params.set('description', filters.description);
+        }
+
+        if (filters.categoryId) {
+            params = params.set('categoryId', filters.categoryId);
+            params = params.set('includeSubcategories', String(filters.includeSubcategories ?? false));
         }
 
         if (filters.cursorDate) {

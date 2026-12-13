@@ -118,3 +118,117 @@ describe('TransactionForm editing a transaction changed elsewhere', () => {
     expect(component.transaction().description).toBe('Salary updated');
   });
 });
+
+describe('TransactionForm category suggestion', () => {
+  const suggestion = {
+    description: 'Mercadona',
+    lastUsed: '2026-12-01',
+    usageCount: 4,
+    categoryId: 'cat-1',
+    categoryName: 'Groceries',
+    categoryColor: '#22C55E',
+  };
+
+  let component: TransactionForm;
+  let fixture: ComponentFixture<TransactionForm>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TransactionForm],
+      providers: [
+        { provide: DIALOG_DATA, useValue: { type: 'Expense', accounts: [] } },
+        {
+          provide: TransactionService,
+          useValue: { createTransaction: vi.fn(), getTransactionById: vi.fn() },
+        },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(TransactionForm);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('preselects the suggested category when the field is untouched', () => {
+    component.onSuggestionSelected(suggestion);
+
+    expect(component.transaction().categoryId).toBe('cat-1');
+    expect(component.suggestedCategory()?.name).toBe('Groceries');
+  });
+
+  it('does not override an explicit category choice', () => {
+    component.onCategoryChange();
+
+    component.onSuggestionSelected(suggestion);
+
+    expect(component.transaction().categoryId).toBe('');
+    expect(component.suggestedCategory()).toBeNull();
+  });
+
+  it('treats choosing Uncategorized as an explicit choice', () => {
+    component.onCategoryChange();
+
+    component.onSuggestionSelected(suggestion);
+
+    expect(component.categoryTouched()).toBe(true);
+    expect(component.transaction().categoryId).toBe('');
+  });
+
+  it('clears the hint when the user edits the category', () => {
+    component.onSuggestionSelected(suggestion);
+
+    component.onCategoryChange();
+
+    expect(component.suggestedCategory()).toBeNull();
+  });
+});
+
+describe('TransactionForm suggestion while editing', () => {
+  const storedTransaction: Transaction = {
+    id: 'tx-2',
+    accountId: 'acc-1',
+    accountName: 'Main account',
+    currency: 'EUR',
+    amount: 20,
+    date: new Date('2026-02-01'),
+    description: 'Mercadona',
+    type: 'Expense',
+    categoryId: 'cat-existing',
+    version: 1,
+  };
+
+  it('never replaces the stored category with a suggestion', async () => {
+    await TestBed.configureTestingModule({
+      imports: [TransactionForm],
+      providers: [
+        {
+          provide: DIALOG_DATA,
+          useValue: { transaction: storedTransaction, type: 'Expense', accounts: [] },
+        },
+        {
+          provide: TransactionService,
+          useValue: {
+            getTransactionById: () => of(storedTransaction),
+            createTransaction: vi.fn(),
+          },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(TransactionForm);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onSuggestionSelected({
+      description: 'Mercadona',
+      lastUsed: '2026-12-01',
+      usageCount: 4,
+      categoryId: 'cat-1',
+      categoryName: 'Groceries',
+      categoryColor: '#22C55E',
+    });
+
+    expect(component.transaction().categoryId).toBe('cat-existing');
+    expect(component.suggestedCategory()).toBeNull();
+  });
+});

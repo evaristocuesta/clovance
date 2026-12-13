@@ -1,9 +1,10 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { DialogRef, DIALOG_DATA } from '@angular/cdk/dialog';
 import { Account } from '@features/accounts/models/account.model';
 import { Transaction } from '../models/transaction.model';
 import { LoanPayment } from '../models/loan-payment.model';
 import {
+  DescriptionSuggestion,
   SaveLoanPaymentCommand,
   TransactionService,
   UpdateLoanPaymentCommand,
@@ -14,9 +15,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Icon } from '@shared/ui/icon/icon';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ToastService } from '@shared/ui/toast/toast.service';
-import { firstValueFrom, forkJoin } from 'rxjs';
+import { catchError, firstValueFrom, forkJoin, of } from 'rxjs';
 import { Dialog } from '@shared/ui/dialog/dialog';
 import { DescriptionAutocomplete } from '../description-autocomplete/description-autocomplete';
+import { CategoryPicker } from '@features/categories/category-picker/category-picker';
+import { CategoryService } from '@features/categories/services/category.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 export interface LoanPaymentFormData {
   toTransaction?: Transaction;
@@ -26,12 +30,28 @@ export interface LoanPaymentFormData {
 
 @Component({
   selector: 'app-loan-payment-form',
-  imports: [TranslocoDirective, FormField, FormRoot, Icon, Dialog, DescriptionAutocomplete],
+  imports: [
+    TranslocoDirective,
+    FormField,
+    FormRoot,
+    Icon,
+    Dialog,
+    DescriptionAutocomplete,
+    CategoryPicker,
+  ],
   templateUrl: './loan-payment-form.html',
   styleUrl: './loan-payment-form.css',
 })
 export class LoanPaymentForm implements OnInit {
   errorMessage = signal('');
+
+  /** True once the user changes the category picker explicitly, including "Uncategorized". */
+  readonly categoryTouched = signal(false);
+  readonly suggestedCategory = signal<{
+    id: string;
+    name: string;
+    color: string | null;
+  } | null>(null);
 
   /** The pair being edited. Holds the versions the save is checked against. */
   loanPaymentLegs = signal<{ toTransaction: Transaction; fromTransaction: Transaction } | null>(
@@ -56,21 +76,72 @@ export class LoanPaymentForm implements OnInit {
       ) ?? [],
   );
 
-  loanPayment = signal<LoanPayment>({
+  loanPayment = signal<LoanPayment & { categoryId: string }>({
     date: new Date(),
     description: '',
     amount: 0,
     principalAmount: 0,
     fromAccountId: '',
     toAccountId: '',
+    categoryId: '',
   });
 
   private readonly transactionService = inject(TransactionService);
+  private readonly categoryService = inject(CategoryService);
   private readonly toastService = inject(ToastService);
   private readonly translocoService = inject(TranslocoService);
 
+  readonly categories = toSignal(
+    this.categoryService.getCategories().pipe(catchError(() => of([]))),
+    { initialValue: [] },
+  );
+
+  readonly destinationAccount = computed(() =>
+    this.data?.accounts?.find((account) => account.id === this.loanPayment().toAccountId),
+  );
+
+  /** A credit-card bill aggregates purchases that are already categorized, so it cannot be. */
+  readonly showCategory = computed(() => this.destinationAccount()?.type !== 'CreditCard');
+
   dialogRef = inject<DialogRef>(DialogRef);
   data = inject<LoanPaymentFormData>(DIALOG_DATA, { optional: true });
+
+  constructor() {
+    effect(() => {
+      if (!this.showCategory() && this.loanPayment().categoryId) {
+        this.loanPayment.update((value) => ({ ...value, categoryId: '' }));
+      }
+
+      if (!this.showCategory() && this.suggestedCategory()) {
+        this.suggestedCategory.set(null);
+      }
+    });
+  }
+
+  protected onSuggestionSelected(suggestion: DescriptionSuggestion): void {
+    if (
+      this.data?.fromTransaction ||
+      !this.showCategory() ||
+      this.categoryTouched() ||
+      !suggestion.categoryId
+    ) {
+      return;
+    }
+
+    const categoryId = suggestion.categoryId;
+
+    this.loanPayment.update((value) => ({ ...value, categoryId }));
+    this.suggestedCategory.set({
+      id: categoryId,
+      name: suggestion.categoryName ?? '',
+      color: suggestion.categoryColor,
+    });
+  }
+
+  protected onCategoryChange(): void {
+    this.categoryTouched.set(true);
+    this.suggestedCategory.set(null);
+  }
 
   ngOnInit(): void {
     if (this.data?.fromTransaction && this.data?.toTransaction) {
@@ -115,6 +186,7 @@ export class LoanPaymentForm implements OnInit {
       principalAmount: -(legs.fromTransaction.principalAmount || 0),
       fromAccountId: legs.fromTransaction.accountId,
       toAccountId: legs.toTransaction.accountId,
+      categoryId: legs.fromTransaction.categoryId ?? '',
     });
   }
 
@@ -177,6 +249,7 @@ export class LoanPaymentForm implements OnInit {
           try {
             const formValue = field().value();
             const legs = this.loanPaymentLegs();
+            const categoryId = this.showCategory() ? formValue.categoryId || null : null;
 
             if (legs) {
               const command: UpdateLoanPaymentCommand = {
@@ -186,6 +259,7 @@ export class LoanPaymentForm implements OnInit {
                 principalAmount: formValue.principalAmount,
                 fromAccountId: formValue.fromAccountId,
                 toAccountId: formValue.toAccountId,
+                categoryId,
                 // The URL addresses one leg of the pair, so its version goes in "version"
                 // and the other leg's in "relatedVersion". Sending back the versions the
                 // form was filled from lets the API refuse a save made from stale data.
@@ -204,6 +278,7 @@ export class LoanPaymentForm implements OnInit {
                 principalAmount: formValue.principalAmount,
                 fromAccountId: formValue.fromAccountId,
                 toAccountId: formValue.toAccountId,
+                categoryId,
               };
 
               await firstValueFrom(this.transactionService.createLoanPayment(command));

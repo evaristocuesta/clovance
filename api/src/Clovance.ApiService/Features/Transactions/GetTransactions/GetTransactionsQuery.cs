@@ -7,7 +7,9 @@ public sealed record GetTransactionsQuery(
     string? Description,
     DateOnly? CursorDate,
     Guid? CursorId,
-    int PageSize = 30);
+    int PageSize = 30,
+    Guid? CategoryId = null,
+    bool IncludeSubcategories = false);
 
 public sealed record GetTransactionsPageResponse(
     IReadOnlyList<TransactionDto> Items,

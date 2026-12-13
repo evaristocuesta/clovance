@@ -10,4 +10,7 @@ public sealed record DescriptionSuggestionsQuery(
 public sealed record DescriptionSuggestionDto(
     string Description,
     DateOnly LastUsed,
-    int UsageCount);
+    int UsageCount,
+    Guid? CategoryId = null,
+    string? CategoryName = null,
+    string? CategoryColor = null);

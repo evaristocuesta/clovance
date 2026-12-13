@@ -6,7 +6,8 @@ public sealed record CreateLoanPaymentCommand(
     decimal Amount,
     decimal PrincipalAmount,
     Guid FromAccountId,
-    Guid ToAccountId);
+    Guid ToAccountId,
+    Guid? CategoryId = null);
 
 public sealed record CreateLoanPaymentResult(
     TransactionDto FromTransaction,

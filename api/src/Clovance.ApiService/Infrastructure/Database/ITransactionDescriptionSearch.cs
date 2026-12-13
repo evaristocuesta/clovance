@@ -24,4 +24,10 @@ public sealed class DescriptionSuggestionRow
     public DateOnly LastUsed { get; set; }
 
     public int UsageCount { get; set; }
+
+    public Guid? CategoryId { get; set; }
+
+    public string? CategoryName { get; set; }
+
+    public string? CategoryColor { get; set; }
 }

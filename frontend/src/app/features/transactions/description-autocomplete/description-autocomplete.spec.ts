@@ -24,8 +24,22 @@ class Host {
 }
 
 const suggestions: DescriptionSuggestion[] = [
-  { description: 'Mercadona', lastUsed: '2026-12-01', usageCount: 14 },
-  { description: 'Mercado', lastUsed: '2026-11-20', usageCount: 3 },
+  {
+    description: 'Mercadona',
+    lastUsed: '2026-12-01',
+    usageCount: 14,
+    categoryId: null,
+    categoryName: null,
+    categoryColor: null,
+  },
+  {
+    description: 'Mercado',
+    lastUsed: '2026-11-20',
+    usageCount: 3,
+    categoryId: null,
+    categoryName: null,
+    categoryColor: null,
+  },
 ];
 
 describe('DescriptionAutocomplete', () => {
@@ -115,7 +129,16 @@ describe('DescriptionAutocomplete', () => {
 
   it('highlights a suggestion when the query differs only by accents', () => {
     getDescriptionSuggestions.mockReturnValue(
-      of([{ description: 'Café', lastUsed: '2026-12-01', usageCount: 1 }]),
+      of([
+        {
+          description: 'Café',
+          lastUsed: '2026-12-01',
+          usageCount: 1,
+          categoryId: null,
+          categoryName: null,
+          categoryColor: null,
+        },
+      ]),
     );
 
     type('cafe');

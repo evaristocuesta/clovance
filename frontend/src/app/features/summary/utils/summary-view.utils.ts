@@ -1,15 +1,19 @@
 import { Account } from '@features/accounts/models/account.model';
 import { BalanceChartPoint, CashflowChartPoint } from '../models/summary-chart.model';
 
-export type SummaryTab = 'assets' | 'liabilities';
+export type SummaryTab = 'assets' | 'liabilities' | 'categories';
 
 export function getSummaryAccounts(accounts: Account[], tab: SummaryTab): Account[] {
+  if (tab === 'categories') {
+    return accounts.filter((account) => !account.isDeleted);
+  }
+
   const isMatchingType = tab === 'assets' ? Account.isAsset : Account.isLiability;
   return accounts.filter((account) => isMatchingType(account));
 }
 
 export function toBalanceViewPoints(points: BalanceChartPoint[], tab: SummaryTab): BalanceChartPoint[] {
-  if (tab === 'assets') return points;
+  if (tab !== 'liabilities') return points;
 
   return points.map((point) => ({
     ...point,
@@ -22,7 +26,7 @@ export function toBalanceViewPoints(points: BalanceChartPoint[], tab: SummaryTab
 }
 
 export function toCashflowViewPoints(points: CashflowChartPoint[], tab: SummaryTab): CashflowChartPoint[] {
-  if (tab === 'assets') return points;
+  if (tab !== 'liabilities') return points;
 
   return points.map((point) => ({
     ...point,

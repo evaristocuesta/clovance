@@ -11,6 +11,7 @@ describe('summary view utilities', () => {
   it('filters accounts by summary category', () => {
     expect(getSummaryAccounts(accounts, 'assets').map((account) => account.id)).toEqual(['checking']);
     expect(getSummaryAccounts(accounts, 'liabilities').map((account) => account.id)).toEqual(['loan', 'deleted-card']);
+    expect(getSummaryAccounts(accounts, 'categories').map((account) => account.id)).toEqual(['checking', 'loan']);
   });
 
   it('keeps asset points unchanged', () => {
