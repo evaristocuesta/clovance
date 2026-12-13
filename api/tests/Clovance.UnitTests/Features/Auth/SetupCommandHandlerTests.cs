@@ -2,6 +2,7 @@
 using Clovance.ApiService.Infrastructure.Database;
 using Clovance.ApiService.Shared;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using NSubstitute;
 
@@ -12,19 +13,29 @@ public class SetupCommandHandlerTests : AuthHandlerTestBase
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ISetupTransactionProvider _setupTransactionProvider;
     private readonly IDbContextTransaction _transaction;
+    private readonly ClovanceDbContext _dbContext;
     private readonly SetupCommandHandler _handler;
 
     public SetupCommandHandlerTests()
     {
         _userManager = CreateUserManager();
+        _userManager.CreateAsync(Arg.Any<ApplicationUser>(), Arg.Any<string>())
+            .Returns(call =>
+            {
+                // The real store assigns the id during creation; the substitute must do the
+                // same or the seeded rows would have an empty creator.
+                call.Arg<ApplicationUser>().Id = Guid.NewGuid();
+                return IdentityResult.Success;
+            });
         _setupTransactionProvider = Substitute.For<ISetupTransactionProvider>();
         _transaction = Substitute.For<IDbContextTransaction>();
+        _dbContext = TestDbContextFactory.CreateInMemoryDbContext();
         _transaction.DisposeAsync().Returns(ValueTask.CompletedTask);
         _transaction.CommitAsync(Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
         _setupTransactionProvider
             .BeginSetupTransactionAsync(Arg.Any<CancellationToken>())
             .Returns(_transaction);
-        _handler = new SetupCommandHandler(_userManager, _setupTransactionProvider);
+        _handler = new SetupCommandHandler(_userManager, _setupTransactionProvider, _dbContext);
     }
 
     [Fact]
@@ -38,8 +49,6 @@ public class SetupCommandHandlerTests : AuthHandlerTestBase
             "User");
 
         _userManager.Users.Returns(new List<ApplicationUser>().AsAsyncQueryable());
-        _userManager.CreateAsync(Arg.Any<ApplicationUser>(), command.Password)
-            .Returns(IdentityResult.Success);
         _userManager.AddToRoleAsync(Arg.Any<ApplicationUser>(), "Admin")
             .Returns(IdentityResult.Success);
 
@@ -62,6 +71,9 @@ public class SetupCommandHandlerTests : AuthHandlerTestBase
             Arg.Any<ApplicationUser>(),
             "Admin");
         await _transaction.Received(1).CommitAsync(Arg.Any<CancellationToken>());
+
+        var categoryCount = await _dbContext.Categories.CountAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(26, categoryCount);
     }
 
     [Fact]
@@ -124,8 +136,6 @@ public class SetupCommandHandlerTests : AuthHandlerTestBase
             "User");
 
         _userManager.Users.Returns(new List<ApplicationUser>().AsAsyncQueryable());
-        _userManager.CreateAsync(Arg.Any<ApplicationUser>(), command.Password)
-            .Returns(IdentityResult.Success);
         _userManager.AddToRoleAsync(Arg.Any<ApplicationUser>(), "Admin")
             .Returns(IdentityResult.Failed(new IdentityError { Description = "Role assignment failed." }));
 

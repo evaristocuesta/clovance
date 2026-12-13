@@ -1,16 +1,27 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { Account } from '@features/accounts/models/account.model';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { TransactionFilters } from '../services/transaction.service';
 import { form, FormField, FormRoot, maxLength, validate } from '@angular/forms/signals';
 import { signal } from '@angular/core';
-import { Icon } from "@shared/ui/icon/icon";
+import { Icon } from '@shared/ui/icon/icon';
+import { catchError, of } from 'rxjs';
+import { Category } from '@features/categories/models/category.model';
+import { CategoryService } from '@features/categories/services/category.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 interface TransactionFiltersFormValue {
   dateFrom: string;
   dateTo: string;
   accountId: string;
   description: string;
+  categoryId: string;
+  includeSubcategories: boolean;
+}
+
+interface CategoryFilterGroup {
+  root: Category;
+  children: Category[];
 }
 
 @Component({
@@ -23,15 +34,40 @@ export class TransactionsFilter {
   readonly accounts = input<Account[]>([]);
   readonly applyFilters = output<TransactionFilters>();
 
+  private readonly categoryService = inject(CategoryService);
+  private readonly categories = toSignal(
+    this.categoryService.getCategories().pipe(catchError(() => of([]))),
+    { initialValue: [] },
+  );
+
+  protected readonly categoryGroups = computed<CategoryFilterGroup[]>(() => {
+    const roots = this.categories()
+      .filter((category) => category.parentId === null)
+      .sort(
+        (left, right) => left.sortOrder - right.sortOrder || left.name.localeCompare(right.name),
+      );
+
+    return roots.map((root) => ({
+      root,
+      children: this.categories()
+        .filter((category) => category.parentId === root.id)
+        .sort(
+          (left, right) => left.sortOrder - right.sortOrder || left.name.localeCompare(right.name),
+        ),
+    }));
+  });
+
   private readonly filterState = signal<TransactionFiltersFormValue>({
     dateFrom: '',
     dateTo: '',
     accountId: '',
     description: '',
+    categoryId: '',
+    includeSubcategories: false,
   });
 
   protected readonly filterForm = form(
-    this.filterState, 
+    this.filterState,
     (schemaPath) => {
       validate(schemaPath.dateFrom, ({ value, valueOf }) => {
         const dateFrom = value();
@@ -75,8 +111,10 @@ export class TransactionsFilter {
         return null;
       });
 
-      maxLength(schemaPath.description, 250, { message: 'transactions.filters.descriptionMaxLength' });
-    }, 
+      maxLength(schemaPath.description, 250, {
+        message: 'transactions.filters.descriptionMaxLength',
+      });
+    },
     {
       submission: {
         action: async (field) => {
@@ -87,10 +125,12 @@ export class TransactionsFilter {
             dateTo: formValue.dateTo || null,
             accountId: formValue.accountId || null,
             description: formValue.description.trim() || null,
+            categoryId: formValue.categoryId || null,
+            includeSubcategories: formValue.includeSubcategories,
           });
         },
       },
-    }
+    },
   );
 
   protected getDateRangeErrorMessage(): string | null {
@@ -113,6 +153,8 @@ export class TransactionsFilter {
       dateTo: '',
       accountId: '',
       description: '',
+      categoryId: '',
+      includeSubcategories: false,
     });
 
     this.applyFilters.emit({
@@ -120,6 +162,8 @@ export class TransactionsFilter {
       dateTo: null,
       accountId: null,
       description: null,
+      categoryId: null,
+      includeSubcategories: false,
     });
   }
 }

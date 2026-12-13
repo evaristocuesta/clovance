@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Categories;
 using Clovance.ApiService.Domain.Transactions;
 using Clovance.ApiService.Features.Shared;
 using Clovance.ApiService.Infrastructure.Database;
@@ -78,11 +79,41 @@ public class UpdateTransactionCommandHandler : IHandler<UpdateTransactionCommand
             return Result<UpdateTransactionResult>.Failure(AppErrors.Auth.UserNotAuthenticated());
         }
 
+        Category? category = null;
+
+        if (command.Transaction.Type == TransactionType.OpeningBalance)
+        {
+            if (command.Transaction.CategoryId.HasValue)
+            {
+                return Result<UpdateTransactionResult>.Failure(AppErrors.Categories.NotAllowedForTransactionType());
+            }
+        }
+        else
+        {
+            var requiredCategoryType = command.Transaction.Type == TransactionType.Income
+                ? CategoryType.Income
+                : CategoryType.Expense;
+
+            var categoryResult = await CategoryAssignment.ResolveAsync(
+                _context,
+                command.Transaction.CategoryId,
+                requiredCategoryType,
+                cancellationToken);
+
+            if (categoryResult.IsFailure)
+            {
+                return Result<UpdateTransactionResult>.Failure(categoryResult.Error!);
+            }
+
+            category = categoryResult.Value;
+        }
+
         transaction.ChangeDate(TransactionDate.Create(command.Transaction.Date), userId);
         transaction.ChangeType(command.Transaction.Type, userId);
         transaction.ChangeAmount(TransactionAmount.Create(command.Transaction.Amount), userId);
         transaction.ChangeDescription(TransactionDescription.Create(command.Transaction.Description), userId);
         transaction.MoveToAccount(AccountId.Create(command.Transaction.AccountId), userId);
+        transaction.ChangeCategory(category?.Id, userId);
 
         // The client states the version it based its edit on. If the row changed since then
         // the UPDATE matches no rows and EF throws, which is turned into a 409 instead of
@@ -99,7 +130,8 @@ public class UpdateTransactionCommandHandler : IHandler<UpdateTransactionCommand
             return Result<UpdateTransactionResult>.Failure(AppErrors.Common.StaleData());
         }
 
-        return Result<UpdateTransactionResult>.Success(new UpdateTransactionResult(transaction.ToDto()));
+        return Result<UpdateTransactionResult>.Success(
+            new UpdateTransactionResult(transaction.ToDto(category: category)));
     }
 
     private static bool IsIncomeExpenseFlip(TransactionType stored, TransactionType requested) =>

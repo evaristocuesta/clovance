@@ -33,6 +33,8 @@ public sealed class AspireFixture : IAsyncLifetime
 
     public HttpClient Client { get; private set; } = null!;
     public IJwtTokenService JwtTokenService => _jwtTokenService;
+    /// <summary>Host service provider, used by tests that need to arrange database state directly.</summary>
+    public IServiceProvider Services => _factory.Services;
 
     /// <summary>
     /// Testing email sender; it captures messages in memory so tests can read
