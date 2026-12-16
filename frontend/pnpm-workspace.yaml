@@ -4,6 +4,9 @@ allowBuilds:
   lmdb: true
   msgpackr-extract: true
 overrides:
+  # beasties >= 0.5.5 resolves css-what 8.0.0, which the GHSA-4x64-245j-54h4,
+  # GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff advisories affect and 8.1.0 fixes.
+  css-what: ">=8.1.0"
   js-yaml: ">=4.1.1"
   nanoid: ">=3.3.16"
   source-map-js: ">=1.2.1"
