@@ -28,7 +28,9 @@ public static class TransactionMappers
             transaction.RelatedTransactionId?.Value,
             resolvedCategory?.Id.Value ?? transaction.CategoryId?.Value,
             resolvedCategory?.Name.Value,
-            resolvedCategory?.Color?.Value,
+            // Subcategories may inherit their color from the root category, matching the
+            // categories page and the transaction list badge.
+            resolvedCategory?.Color?.Value ?? resolvedParentCategory?.Color?.Value,
             resolvedParentCategory?.Id.Value ?? resolvedCategory?.ParentId?.Value,
             resolvedParentCategory?.Name.Value,
             transaction.Xmin);

@@ -1,4 +1,5 @@
 ﻿using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Categories;
 using Clovance.ApiService.Domain.Transactions;
 using Clovance.ApiService.Features.Transactions.GetTransactions;
 using Clovance.ApiService.Infrastructure.Database;
@@ -195,6 +196,47 @@ public class GetTransactionsQueryHandlerTests : TransactionHandlerTestBase
         Assert.True(result.IsSuccess);
         Assert.Equal(2, result.Value.Items.Count);
         Assert.Equal(new[] { "T2", "T1" }, result.Value.Items.Select(item => item.Description).ToArray());
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenCategoryHasNoColor_ReturnsParentCategoryColor()
+    {
+        var userId = Guid.CreateVersion7();
+        var checking = CreateAccount("Checking", AccountType.Checking, "EUR", userId);
+        var everyday = Category.Create(
+            CategoryName.Create("Everyday"),
+            CategoryType.Expense,
+            parent: null,
+            color: CategoryColor.Create("#22C55E"),
+            sortOrder: 0,
+            userId);
+        var groceries = Category.Create(
+            CategoryName.Create("Groceries"),
+            CategoryType.Expense,
+            parent: everyday,
+            color: null,
+            sortOrder: 0,
+            userId);
+
+        await Context.Accounts.AddAsync(checking, TestContext.Current.CancellationToken);
+        await Context.Categories.AddRangeAsync(new[] { everyday, groceries }, TestContext.Current.CancellationToken);
+
+        var transaction = Transaction.Create(-50m, TransactionType.Expense, "Weekly groceries", checking.Id.Value, new DateOnly(2025, 1, 5), userId);
+        transaction.ChangeCategory(groceries.Id, userId);
+
+        await Context.Transactions.AddAsync(transaction, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var result = await _handler.HandleAsync(
+            new GetTransactionsQuery(null, null, null, null, null, null, 10),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        var item = Assert.Single(result.Value.Items);
+        Assert.Equal("Groceries", item.CategoryName);
+        Assert.Equal("#22C55E", item.CategoryColor);
+        Assert.Equal(everyday.Id.Value, item.ParentCategoryId);
+        Assert.Equal("Everyday", item.ParentCategoryName);
     }
 
     [Fact]
