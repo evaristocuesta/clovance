@@ -1,6 +1,6 @@
 import { Component, computed, ElementRef, inject, input, output, signal } from '@angular/core';
 import { Transaction } from '../models/transaction.model';
-import { Icon } from "@shared/ui/icon/icon";
+import { Icon } from '@shared/ui/icon/icon';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { formatCurrency } from '@shared/utils/currency-utils';
 
@@ -14,6 +14,13 @@ import { formatCurrency } from '@shared/utils/currency-utils';
   },
 })
 export class TransactionCard {
+  private static readonly CATEGORIZABLE_TYPES: ReadonlySet<Transaction['type']> = new Set([
+    'Income',
+    'Expense',
+    'LoanPayment',
+  ]);
+  private static readonly DEFAULT_CATEGORY_COLOR = '#94A3B8';
+
   private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   readonly transaction = input.required<Transaction>();
@@ -25,8 +32,31 @@ export class TransactionCard {
 
   protected isPositive = computed(() => this.transaction().amount >= 0);
 
+  protected canHaveCategory = computed(() =>
+    TransactionCard.CATEGORIZABLE_TYPES.has(this.transaction().type),
+  );
+
+  protected categoryName = computed(() => this.transaction().categoryName?.trim() || null);
+
+  protected categoryColor = computed(
+    () => this.transaction().categoryColor || TransactionCard.DEFAULT_CATEGORY_COLOR,
+  );
+
+  protected categoryTitle = computed(() => {
+    const name = this.categoryName();
+
+    if (!name) {
+      return null;
+    }
+
+    const parentName = this.transaction().parentCategoryName;
+
+    return parentName ? `${parentName} · ${name}` : name;
+  });
+
   protected amountClass = computed(() => {
-    const baseClass = 'flex h-9 min-w-[9rem] shrink-0 items-center justify-end rounded-2xl px-3 text-sm font-bold tabular-nums whitespace-nowrap transition-colors group-hover:text-white';
+    const baseClass =
+      'flex h-9 min-w-[9rem] shrink-0 items-center justify-end rounded-2xl px-3 text-sm font-bold tabular-nums whitespace-nowrap transition-colors group-hover:text-white';
 
     return this.isPositive()
       ? `${baseClass} text-primary-700 bg-primary-100 group-hover:bg-primary-600`
@@ -35,7 +65,13 @@ export class TransactionCard {
 
   protected signedAmount = computed(() => {
     const transaction = this.transaction();
-    return formatCurrency(transaction.amount, transaction.currency, this.currencySymbolMap(), this.language(), true);
+    return formatCurrency(
+      transaction.amount,
+      transaction.currency,
+      this.currencySymbolMap(),
+      this.language(),
+      true,
+    );
   });
 
   protected formattedDate = computed(() => {
