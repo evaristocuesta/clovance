@@ -2,30 +2,35 @@
 layout: home
 title: Clovance
 seo_title: Clovance — Self-hosted personal finance app
-description: Clovance is a self-hosted, open-source personal finance app. Track expenses, income, accounts, transfers and loans with your data on your own server.
+description: Clovance is a self-hosted, open-source personal finance app. Track and categorize expenses and income, accounts, transfers and loans with your data on your own server.
 lang: en
 translation: /index.es.html
 tagline: Your personal finances, on your own server.
-hero_sub: Record expenses and income, manage multiple accounts, transfer between them, track loans and understand your spending — without giving up your privacy.
+hero_sub: Record and categorize expenses and income, manage multiple accounts, transfer between them, track loans and understand your spending by category — without giving up your privacy.
 ---
 
-Clovance helps you stay in control of your money without giving up your privacy: record expenses and income, manage multiple accounts, transfer between them, track loans, and analyze your spending patterns. **Your data stays on your server**, not in someone else's cloud, and **there's no monthly subscription**.
+Clovance helps you stay in control of your money without giving up your privacy: record and categorize expenses and income, manage multiple accounts, transfer between them, track loans, and analyze your spending patterns by category. **Your data stays on your server**, not in someone else's cloud, and **there's no monthly subscription**.
 
-<img src="./images/clovance-screenshot-01.jpg" alt="Clovance transactions view" width="1283" height="608" decoding="async">
+<img src="./images/clovance-screenshot-01.jpg" alt="Clovance transactions view with category filter" width="1280" height="760" decoding="async">
 
 ## ✨ What can you do with Clovance?
 
 - 📊 **A complete view of your finances**: balance per account, movements, and spending/income statistics.
 - 💸 **Record expenses and income** with a clear history.
-- 🏦 **Manage multiple accounts** (cash, banks, cards, savings) in one place.
+- 🏷️ **Categories**: create your own income and expense categories (two levels, with colors), see each transaction's category in the list, filter transactions by category and see where your money goes with the category breakdown chart.
+- 🏦 **Account overview**: see each account's balance and type, group assets, liabilities and archived accounts, and check net worth, total assets and total liabilities in one place (cash, banks, cards, savings, loans and mortgages).
 - 🔁 **Transfers between accounts** without duplicating movements.
 - 💳 **Track loans** and their evolution.
 - 📈 **Statistics and cash flow** to understand where your money goes.
 - 🌍 **Interface in English and Spanish.**
 - 🔒 **Secure authentication** and data under your control.
 
-<img src="./images/clovance-screenshot-02.jpg" alt="Clovance summary dashboard" width="1279" height="671" loading="lazy" decoding="async">
-<img src="./images/clovance-screenshot-03.jpg" alt="Clovance cash flow and account ranking" width="1281" height="877" loading="lazy" decoding="async">
+<img src="./images/clovance-screenshot-02.jpg" alt="Clovance summary dashboard" width="1280" height="760" loading="lazy" decoding="async">
+<img src="./images/clovance-screenshot-03.jpg" alt="Clovance cash flow and account ranking" width="1280" height="877" loading="lazy" decoding="async">
+<img src="./images/clovance-screenshot-04.jpg" alt="Clovance category breakdown chart" width="1280" height="760" loading="lazy" decoding="async">
+<img src="./images/clovance-screenshot-05.jpg" alt="Clovance categories management" width="1280" height="900" loading="lazy" decoding="async">
+<img src="./images/clovance-screenshot-06.jpg" alt="Clovance transaction form with category picker" width="1280" height="900" loading="lazy" decoding="async">
+<img src="./images/clovance-screenshot-07.jpg" alt="Clovance accounts overview with balances and totals" width="1280" height="1180" loading="lazy" decoding="async">
 
 ## 🔒 Privacy & self-hosting
 
