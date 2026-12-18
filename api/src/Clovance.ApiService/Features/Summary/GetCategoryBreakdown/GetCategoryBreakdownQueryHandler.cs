@@ -35,19 +35,20 @@ public class GetCategoryBreakdownQueryHandler
 
         var from = TransactionDate.Create(anchor);
         var to = TransactionDate.Create(anchor.AddMonths(1).AddDays(-1));
-        var transactionType = type == CategoryType.Income
-            ? TransactionType.Income
-            : TransactionType.Expense;
+        var transactionTypes = type == CategoryType.Income
+            ? new[] { TransactionType.Income }
+            : new[] { TransactionType.Expense, TransactionType.LoanPayment };
 
         var transactions = await _context.Transactions
             .AsNoTracking()
             .Where(t =>
                 t.Date >= from &&
                 t.Date <= to &&
-                t.Type == transactionType &&
+                transactionTypes.Contains(t.Type) &&
                 (query.AccountId == null || t.AccountId == AccountId.Create(query.AccountId.Value)))
             .Select(t => new
             {
+                t.Type,
                 t.CategoryId,
                 t.Amount,
                 Currency = t.Account.Currency.Code,
@@ -80,6 +81,13 @@ public class GetCategoryBreakdownQueryHandler
 
         foreach (var transaction in transactions)
         {
+            // A loan payment stores the same category on both legs, but only the negative
+            // (outgoing) leg is the expense; the positive leg is the principal reduction.
+            if (transaction.Type == TransactionType.LoanPayment && transaction.Amount.Value >= 0)
+            {
+                continue;
+            }
+
             var rate = exchangeRates.TryGetValue(transaction.Currency, out var exchangeRate)
                 ? exchangeRate
                 : 1m;
