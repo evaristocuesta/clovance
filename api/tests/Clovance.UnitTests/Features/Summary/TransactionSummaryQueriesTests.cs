@@ -57,6 +57,39 @@ public class TransactionSummaryQueriesTests : SummaryHandlerTestBase
     }
 
     [Fact]
+    public async Task GetOpeningBalancesAsync_WhenConvertedTransactionsCancelOut_ReturnsExactZero()
+    {
+        var userId = Guid.CreateVersion7();
+        var checking = CreateAccount("Checking", AccountType.Checking, "USD", userId);
+
+        await Context.Accounts.AddAsync(checking, TestContext.Current.CancellationToken);
+        await Context.Transactions.AddRangeAsync(new[]
+        {
+            Transaction.CreateOpeningBalance(1m, "Opening 1", checking.Id.Value, new DateOnly(2025, 1, 1), userId),
+            Transaction.CreateOpeningBalance(-8m, "Opening 2", checking.Id.Value, new DateOnly(2025, 1, 2), userId),
+            Transaction.CreateOpeningBalance(7m, "Opening 3", checking.Id.Value, new DateOnly(2025, 1, 3), userId),
+        }, TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        CurrencyConverter
+            .GetExchangeRatesAsync("EUR", Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["USD"] = 0.92m
+            });
+
+        var result = await TransactionSummaryQueries.GetOpeningBalancesAsync(
+            Context.Transactions.AsNoTracking(),
+            new DateOnly(2025, 2, 1),
+            null,
+            "EUR",
+            CurrencyConverter,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(0m, result[checking.Id]);
+    }
+
+    [Fact]
     public async Task GetOpeningBalancesAsync_WhenFilteringByLiability_ReturnsOnlyLiabilityAccounts()
     {
         var userId = Guid.CreateVersion7();

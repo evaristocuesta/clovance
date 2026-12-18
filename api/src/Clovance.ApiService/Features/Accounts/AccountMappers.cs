@@ -5,7 +5,8 @@ namespace Clovance.ApiService.Features.Accounts;
 public static class AccountMappers
 {
     public static AccountDto ToDto(
-        this Account account)
+        this Account account,
+        decimal balance = 0m)
     {
         return new(
             account.Id.Value,
@@ -13,7 +14,8 @@ public static class AccountMappers
             account.Type,
             account.Currency.Code, 
             account.IsDeleted,
-            account.Xmin);
+            account.Xmin,
+            balance);
     }
 
     public static Account ToDomain(

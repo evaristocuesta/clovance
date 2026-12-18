@@ -1,4 +1,5 @@
 import { afterNextRender, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import type { LoanPaymentFormData } from '../loan-payment-form/loan-payment-form';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Icon } from '@shared/ui/icon/icon';
@@ -44,6 +45,8 @@ export class TransactionList {
   readonly translocoService = inject(TranslocoService);
   private readonly dialogService = inject(DialogService);
   private readonly toastService = inject(ToastService);
+  private readonly route = inject(ActivatedRoute);
+  protected readonly initialAccountId = signal(this.route.snapshot.queryParamMap.get('accountId'));
   private readonly cursorDate = signal<string | null>(null);
   private readonly cursorId = signal<string | null>(null);
   protected readonly hasMoreTransactions = signal(true);
@@ -62,6 +65,11 @@ export class TransactionList {
   );
 
   constructor() {
+    const initialAccountId = this.initialAccountId();
+    if (initialAccountId) {
+      this.activeFilters.set({ accountId: initialAccountId });
+    }
+
     this.refreshTransactions();
     afterNextRender(() => this.setupScrollPagination());
   }

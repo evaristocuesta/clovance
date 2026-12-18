@@ -1,4 +1,5 @@
 ﻿using Clovance.ApiService.Domain.Accounts;
+using Clovance.ApiService.Domain.Transactions;
 using Clovance.ApiService.Features.Accounts.GetAccountById;
 using Clovance.ApiService.Shared;
 
@@ -28,6 +29,24 @@ public class GetAccountByIdQueryHandlerTests : AccountHandlerTestBase
         Assert.Equal(account.Id.Value, result.Value.Account!.Id);
         Assert.Equal("Primary", result.Value.Account.Name);
         Assert.Equal("EUR", result.Value.Account.Currency);
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenAccountHasTransactions_ReturnsCurrentBalance()
+    {
+        var userId = Guid.CreateVersion7();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var account = CreateAccount("Primary", AccountType.Checking, "EUR", userId);
+        await Context.Accounts.AddAsync(account, TestContext.Current.CancellationToken);
+        await Context.Transactions.AddAsync(
+            Transaction.CreateOpeningBalance(300m, "Opening", account.Id.Value, today, userId),
+            TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var result = await _handler.HandleAsync(new GetAccountByIdQuery(account.Id.Value), TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(300m, result.Value.Account!.Balance);
     }
 
     [Fact]

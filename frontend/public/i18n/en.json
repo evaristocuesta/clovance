@@ -398,6 +398,17 @@
   "accounts": {
     "title": "Accounts",
     "accountLabel": "Account",
+    "balance": "Balance",
+    "netWorth": "Net worth",
+    "currency": "Currency",
+    "totalAssets": "Total assets",
+    "totalLiabilities": "Total liabilities",
+    "viewTransactions": "View transactions",
+    "groups": {
+      "assets": "Assets",
+      "liabilities": "Liabilities",
+      "archived": "Archived"
+    },
     "account": {
       "id_required": "Account ID is required.",
       "not_found": "Account not found.",
@@ -461,6 +472,7 @@
     "openingBalanceCreditCardHint": "Negative if you owe money on the card, positive if the card has credit in your favour.",
     "openingDateLabel": "Opening Balance Date",
     "openingDatePlaceholder": "Select the opening balance date",
+    "openingDateFutureHint": "This date is in the future: the opening balance will not count toward the account balance until then.",
     "accountTypeInvalid": "Invalid account type. Please select a valid account type."
   },
   "transactions": {

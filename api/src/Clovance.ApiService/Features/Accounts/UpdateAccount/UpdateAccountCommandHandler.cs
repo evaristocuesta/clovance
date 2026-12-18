@@ -59,6 +59,12 @@ public class UpdateAccountCommandHandler : IHandler<UpdateAccountCommand, Result
             return Result<UpdateAccountResult>.Failure(AppErrors.Common.StaleData());
         }
 
-        return Result<UpdateAccountResult>.Success(new UpdateAccountResult(account.ToDto()));
+        var balance = await AccountBalanceQueries.GetBalanceAsync(
+            _context,
+            account,
+            AccountBalanceQueries.GetCutoffDate(DateTime.UtcNow),
+            cancellationToken);
+
+        return Result<UpdateAccountResult>.Success(new UpdateAccountResult(account.ToDto(balance)));
     }
 }

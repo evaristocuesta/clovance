@@ -15,18 +15,31 @@ import { AccountRanking } from '../account-ranking/account-ranking';
 import { CategoryBreakdown } from '../category-breakdown/category-breakdown';
 import { SummaryPeriod } from '../models/summary-period.model';
 import { BalanceChartPoint, CashflowChartPoint } from '../models/summary-chart.model';
-import { SummaryTab, getSummaryAccounts, toBalanceViewPoints, toCashflowViewPoints } from '../utils/summary-view.utils';
+import {
+  SummaryTab,
+  getSummaryAccounts,
+  toBalanceViewPoints,
+  toCashflowViewPoints,
+} from '../utils/summary-view.utils';
+import { CURRENCY_STORAGE_KEY } from '@shared/utils/currency-utils';
 
 @Component({
   selector: 'app-summary',
-  imports: [TranslocoDirective, PeriodNavigator, KpiCards, LiabilityKpis, BalanceChart, CashflowChart, AccountRanking, CategoryBreakdown],
+  imports: [
+    TranslocoDirective,
+    PeriodNavigator,
+    KpiCards,
+    LiabilityKpis,
+    BalanceChart,
+    CashflowChart,
+    AccountRanking,
+    CategoryBreakdown,
+  ],
   templateUrl: './summary.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './summary.css',
 })
 export class Summary {
-  private static readonly CURRENCY_KEY = 'summary-currency';
-
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly accountService = inject(AccountService);
@@ -34,7 +47,9 @@ export class Summary {
   private readonly translocoService = inject(TranslocoService);
 
   protected readonly accounts = toSignal(this.accountService.getAccounts(), { initialValue: [] });
-  protected readonly currencies = toSignal(this.accountService.getCurrencies(), { initialValue: [] as Currency[] });
+  protected readonly currencies = toSignal(this.accountService.getCurrencies(), {
+    initialValue: [] as Currency[],
+  });
   protected readonly language = toSignal(this.translocoService.langChanges$, {
     initialValue: this.translocoService.getActiveLang(),
   });
@@ -47,8 +62,12 @@ export class Summary {
     ),
     { initialValue: 'assets' },
   );
-  protected readonly summaryAccounts = computed(() => getSummaryAccounts(this.accounts(), this.activeTab()));
-  private readonly accountType = computed(() => this.activeTab() === 'liabilities' ? 'liability' : 'asset');
+  protected readonly summaryAccounts = computed(() =>
+    getSummaryAccounts(this.accounts(), this.activeTab()),
+  );
+  private readonly accountType = computed(() =>
+    this.activeTab() === 'liabilities' ? 'liability' : 'asset',
+  );
 
   protected readonly categoryType = signal<'Income' | 'Expense'>('Expense');
 
@@ -64,7 +83,12 @@ export class Summary {
   // PeriodNavigator emits its initial value on init too, so dedupe to avoid a duplicate first fetch
   private readonly period$ = toObservable(this.period).pipe(
     distinctUntilChanged(
-      (a, b) => a.year === b.year && a.month === b.month && a.viewMode === b.viewMode && a.accountId === b.accountId && a.currency === b.currency,
+      (a, b) =>
+        a.year === b.year &&
+        a.month === b.month &&
+        a.viewMode === b.viewMode &&
+        a.accountId === b.accountId &&
+        a.currency === b.currency,
     ),
   );
   private readonly summaryRequest$ = combineLatest([this.period$, toObservable(this.accountType)]);
@@ -74,8 +98,20 @@ export class Summary {
     this.summaryRequest$.pipe(
       switchMap(([period, accountType]) =>
         combineLatest([
-          this.summaryService.getMonthlyBalance({ accountId: period.accountId ?? undefined, accountType, month: period.month, year: period.year, currency: period.currency }),
-          this.summaryService.getMonthlyCashflow({ accountId: period.accountId ?? undefined, accountType, month: period.month, year: period.year, currency: period.currency }),
+          this.summaryService.getMonthlyBalance({
+            accountId: period.accountId ?? undefined,
+            accountType,
+            month: period.month,
+            year: period.year,
+            currency: period.currency,
+          }),
+          this.summaryService.getMonthlyCashflow({
+            accountId: period.accountId ?? undefined,
+            accountType,
+            month: period.month,
+            year: period.year,
+            currency: period.currency,
+          }),
         ]),
       ),
     ),
@@ -89,8 +125,20 @@ export class Summary {
         if (period.viewMode !== 'daily') return [null];
 
         return combineLatest([
-          this.summaryService.getDailyBalance({ accountId: period.accountId ?? undefined, accountType, month: period.month, year: period.year, currency: period.currency }),
-          this.summaryService.getDailyCashflow({ accountId: period.accountId ?? undefined, accountType, month: period.month, year: period.year, currency: period.currency }),
+          this.summaryService.getDailyBalance({
+            accountId: period.accountId ?? undefined,
+            accountType,
+            month: period.month,
+            year: period.year,
+            currency: period.currency,
+          }),
+          this.summaryService.getDailyCashflow({
+            accountId: period.accountId ?? undefined,
+            accountType,
+            month: period.month,
+            year: period.year,
+            currency: period.currency,
+          }),
         ]);
       }),
     ),
@@ -168,29 +216,57 @@ export class Summary {
   protected readonly netWorth = computed(() => {
     const points = this.monthlyData()?.[0].points ?? [];
     const balance = points.at(-1)?.balance;
-    return balance == null || this.activeTab() === 'assets' ? balance ?? null : Math.abs(balance);
+    return balance == null || this.activeTab() === 'assets' ? (balance ?? null) : Math.abs(balance);
   });
-  protected readonly previousNetWorth = computed(() => this.monthlyData()?.[0].points.at(-2)?.balance ?? null);
-  protected readonly debt = computed(() => this.toLiabilityAmount(this.monthlyData()?.[0].points.at(-1)?.balance));
-  protected readonly previousDebt = computed(() => this.toLiabilityAmount(this.monthlyData()?.[0].points.at(-2)?.balance));
-  protected readonly principalPaid = computed(() => this.toLiabilityAmount(this.monthlyData()?.[1].points.at(-1)?.income));
-  protected readonly previousPrincipalPaid = computed(() => this.toLiabilityAmount(this.monthlyData()?.[1].points.at(-2)?.income));
-  protected readonly newDebt = computed(() => this.toLiabilityAmount(this.monthlyData()?.[1].points.at(-1)?.expenses));
-  protected readonly previousNewDebt = computed(() => this.toLiabilityAmount(this.monthlyData()?.[1].points.at(-2)?.expenses));
+  protected readonly previousNetWorth = computed(
+    () => this.monthlyData()?.[0].points.at(-2)?.balance ?? null,
+  );
+  protected readonly debt = computed(() =>
+    this.toLiabilityAmount(this.monthlyData()?.[0].points.at(-1)?.balance),
+  );
+  protected readonly previousDebt = computed(() =>
+    this.toLiabilityAmount(this.monthlyData()?.[0].points.at(-2)?.balance),
+  );
+  protected readonly principalPaid = computed(() =>
+    this.toLiabilityAmount(this.monthlyData()?.[1].points.at(-1)?.income),
+  );
+  protected readonly previousPrincipalPaid = computed(() =>
+    this.toLiabilityAmount(this.monthlyData()?.[1].points.at(-2)?.income),
+  );
+  protected readonly newDebt = computed(() =>
+    this.toLiabilityAmount(this.monthlyData()?.[1].points.at(-1)?.expenses),
+  );
+  protected readonly previousNewDebt = computed(() =>
+    this.toLiabilityAmount(this.monthlyData()?.[1].points.at(-2)?.expenses),
+  );
 
-  protected readonly currentIncome = computed(() => this.toViewAmount(this.monthlyData()?.[1].points.at(-1)?.income));
-  protected readonly previousIncome = computed(() => this.toViewAmount(this.monthlyData()?.[1].points.at(-2)?.income));
-  protected readonly currentExpenses = computed(() => this.toViewAmount(this.monthlyData()?.[1].points.at(-1)?.expenses));
-  protected readonly previousExpenses = computed(() => this.toViewAmount(this.monthlyData()?.[1].points.at(-2)?.expenses));
+  protected readonly currentIncome = computed(() =>
+    this.toViewAmount(this.monthlyData()?.[1].points.at(-1)?.income),
+  );
+  protected readonly previousIncome = computed(() =>
+    this.toViewAmount(this.monthlyData()?.[1].points.at(-2)?.income),
+  );
+  protected readonly currentExpenses = computed(() =>
+    this.toViewAmount(this.monthlyData()?.[1].points.at(-1)?.expenses),
+  );
+  protected readonly previousExpenses = computed(() =>
+    this.toViewAmount(this.monthlyData()?.[1].points.at(-2)?.expenses),
+  );
 
   protected readonly rankingBalanceByAccount = computed(() => {
     const byAccount = this.monthlyData()?.[0].points.at(-1)?.byAccount;
-    return toBalanceViewPoints([{ label: '', total: 0, byAccount: byAccount ?? null }], this.activeTab())[0].byAccount;
+    return toBalanceViewPoints(
+      [{ label: '', total: 0, byAccount: byAccount ?? null }],
+      this.activeTab(),
+    )[0].byAccount;
   });
 
   protected readonly rankingCashflowByAccount = computed(() => {
     const byAccount = this.monthlyData()?.[1].points.at(-1)?.byAccount;
-    return toCashflowViewPoints([{ label: '', income: 0, expenses: 0, byAccount: byAccount ?? null }], this.activeTab())[0].byAccount;
+    return toCashflowViewPoints(
+      [{ label: '', income: 0, expenses: 0, byAccount: byAccount ?? null }],
+      this.activeTab(),
+    )[0].byAccount;
   });
 
   protected onPeriodChange(period: SummaryPeriod): void {
@@ -219,6 +295,6 @@ export class Summary {
   }
 
   private getStoredCurrency(): string {
-    return globalThis.localStorage?.getItem(Summary.CURRENCY_KEY)?.toUpperCase() || 'EUR';
+    return globalThis.localStorage?.getItem(CURRENCY_STORAGE_KEY)?.toUpperCase() || 'EUR';
   }
 }

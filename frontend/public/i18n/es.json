@@ -398,6 +398,17 @@
   "accounts": {
     "title": "Cuentas",
     "accountLabel": "Cuenta",
+    "balance": "Saldo",
+    "netWorth": "Patrimonio neto",
+    "currency": "Moneda",
+    "totalAssets": "Total activos",
+    "totalLiabilities": "Total pasivos",
+    "viewTransactions": "Ver movimientos",
+    "groups": {
+      "assets": "Activos",
+      "liabilities": "Pasivos",
+      "archived": "Archivadas"
+    },
     "account": {
       "id_required": "El ID de la cuenta es obligatorio.",
       "not_found": "Cuenta no encontrada.",
@@ -461,6 +472,7 @@
     "openingBalanceCreditCardHint": "Negativo si debes dinero en la tarjeta, positivo si la tarjeta tiene saldo a tu favor.",
     "openingDateLabel": "Fecha del saldo inicial",
     "openingDatePlaceholder": "Selecciona la fecha del saldo inicial",
+    "openingDateFutureHint": "Esta fecha es futura: el saldo inicial no contará para el saldo de la cuenta hasta ese día.",
     "accountTypeInvalid": "Tipo de cuenta inválido. Por favor, selecciona un tipo de cuenta válido."
   },
   "transactions": {

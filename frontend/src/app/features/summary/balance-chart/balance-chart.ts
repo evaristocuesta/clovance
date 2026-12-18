@@ -3,7 +3,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Account } from '@features/accounts/models/account.model';
 import { Currency } from '@features/accounts/models/currency.model';
 import { EChart, EChartsOption } from '@shared/ui/echart/echart';
-import { formatCurrency } from '@shared/utils/currency-utils';
+import { formatCurrency, normalizeDisplayAmount } from '@shared/utils/currency-utils';
 import { BalanceChartPoint } from '../models/summary-chart.model';
 
 @Component({
@@ -40,7 +40,7 @@ export class BalanceChart {
             name: this.accountNameById()[accountId] ?? accountId,
             type: 'line' as const,
             areaStyle: {},
-            data: points.map((point) => point.total),
+            data: points.map((point) => normalizeDisplayAmount(point.total)),
           },
         ]
       : this.buildAccountSeries(points);
@@ -94,7 +94,11 @@ export class BalanceChart {
     return Array.from(accountIds)
       .map((accountId) => ({
         accountId,
-        data: points.map((point) => point.byAccount?.find((entry) => entry.accountId === accountId)?.balance ?? 0),
+        data: points.map((point) =>
+          normalizeDisplayAmount(
+            point.byAccount?.find((entry) => entry.accountId === accountId)?.balance ?? 0,
+          ),
+        ),
       }))
       .filter(({ data }) => data.some((balance) => balance !== 0))
       .map(({ accountId, data }) => ({

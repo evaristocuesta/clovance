@@ -68,6 +68,9 @@
       accountForm.openingDate().errors()[0].message) {
       <p class="mt-2 text-sm text-red-600 dark:text-red-500">{{ t(accountForm.openingDate().errors()[0].message!) }}</p>
       }
+      @if (openingDateIsInFuture()) {
+      <p class="mt-2 text-sm text-amber-600 dark:text-amber-400">{{ t('accounts.openingDateFutureHint') }}</p>
+      }
     </div>
     <div class="pb-4">
       <label for="amount" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{

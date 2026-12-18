@@ -32,4 +32,26 @@ describe('TransactionsFilter', () => {
       'Search text must be 250 characters or fewer',
     );
   });
+
+  it('preselects the initial account', async () => {
+    const freshFixture = TestBed.createComponent(TransactionsFilter);
+    freshFixture.componentRef.setInput('accounts', [
+      {
+        id: 'acc-1',
+        name: 'Everyday Checking',
+        type: 'Checking',
+        currency: 'EUR',
+        balance: 0,
+        version: 0,
+      },
+    ]);
+    freshFixture.componentRef.setInput('initialAccountId', 'acc-1');
+    freshFixture.detectChanges();
+    await freshFixture.whenStable();
+
+    const accountSelect: HTMLSelectElement =
+      freshFixture.nativeElement.querySelector('#transaction-account');
+
+    expect(accountSelect.value).toBe('acc-1');
+  });
 });

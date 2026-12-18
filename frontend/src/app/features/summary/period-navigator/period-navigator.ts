@@ -1,10 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Account } from '@features/accounts/models/account.model';
 import { Currency } from '@features/accounts/models/currency.model';
 import { Icon } from '@shared/ui/icon/icon';
 import { SummaryPeriod } from '../models/summary-period.model';
-import { getCurrencySymbol } from '@shared/utils/currency-utils';
+import { CURRENCY_STORAGE_KEY, getCurrencySymbol } from '@shared/utils/currency-utils';
 
 @Component({
   selector: 'app-period-navigator',
@@ -14,8 +22,6 @@ import { getCurrencySymbol } from '@shared/utils/currency-utils';
   styleUrl: './period-navigator.css',
 })
 export class PeriodNavigator {
-  private static readonly CURRENCY_KEY = 'summary-currency';
-
   readonly accounts = input<Account[]>([]);
   readonly currencyOptions = input<Currency[]>([]);
   readonly showViewMode = input(true);
@@ -29,13 +35,19 @@ export class PeriodNavigator {
   protected readonly accountId = signal<string | null>(null);
   protected readonly currency = signal(this.getStoredCurrency());
 
-  protected readonly activeAccounts = computed(() => this.accounts().filter((account) => !account.isDeleted));
+  protected readonly activeAccounts = computed(() =>
+    this.accounts().filter((account) => !account.isDeleted),
+  );
   protected readonly currencies = computed(() => {
-    const accountCurrencies = new Set(this.activeAccounts().map((account) => account.currency.toUpperCase()));
+    const accountCurrencies = new Set(
+      this.activeAccounts().map((account) => account.currency.toUpperCase()),
+    );
     const catalogCurrencies = this.currencyOptions()
       .map((currency) => currency.code.toUpperCase())
       .filter((currency) => accountCurrencies.has(currency));
-    const accountCurrencyCodes = Array.from(accountCurrencies).filter((currency) => !catalogCurrencies.includes(currency));
+    const accountCurrencyCodes = Array.from(accountCurrencies).filter(
+      (currency) => !catalogCurrencies.includes(currency),
+    );
 
     return [...catalogCurrencies, ...accountCurrencyCodes];
   });
@@ -60,7 +72,7 @@ export class PeriodNavigator {
       const firstAvailableCurrency = availableCurrencies[0];
       if (firstAvailableCurrency && !availableCurrencies.includes(this.currency())) {
         this.currency.set(firstAvailableCurrency);
-        globalThis.localStorage?.setItem(PeriodNavigator.CURRENCY_KEY, firstAvailableCurrency);
+        globalThis.localStorage?.setItem(CURRENCY_STORAGE_KEY, firstAvailableCurrency);
         return;
       }
 
@@ -93,7 +105,7 @@ export class PeriodNavigator {
   protected onCurrencyChange(value: string): void {
     const currency = value.toUpperCase();
     this.currency.set(currency);
-    globalThis.localStorage?.setItem(PeriodNavigator.CURRENCY_KEY, currency);
+    globalThis.localStorage?.setItem(CURRENCY_STORAGE_KEY, currency);
   }
 
   private shiftMonth(delta: number): void {
@@ -103,7 +115,6 @@ export class PeriodNavigator {
   }
 
   private getStoredCurrency(): string {
-    return globalThis.localStorage?.getItem(PeriodNavigator.CURRENCY_KEY)?.toUpperCase() || 'EUR';
+    return globalThis.localStorage?.getItem(CURRENCY_STORAGE_KEY)?.toUpperCase() || 'EUR';
   }
-
 }

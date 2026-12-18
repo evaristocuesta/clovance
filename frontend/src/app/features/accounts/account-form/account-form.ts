@@ -141,6 +141,16 @@ export class AccountForm implements OnInit {
   );
 
   /**
+   * A future opening date is allowed, but its balance is not part of the account balance until
+   * that day arrives. Warn about it so the zero balance is not a surprise.
+   */
+  readonly openingDateIsInFuture = computed(() => {
+    const openingDate = toDateOnlyString(this.accountForm.openingDate().value() ?? '');
+
+    return openingDate.length === 10 && openingDate > toDateOnlyString(new Date());
+  });
+
+  /**
    * The sign the opening balance must have depends on the account type, so the hint under the
    * input is contextual instead of baked into the label. Asset accounts accept any sign.
    */
