@@ -138,6 +138,56 @@ public class GetCategoryBreakdownQueryHandlerTests : SummaryHandlerTestBase
     }
 
     [Fact]
+    public async Task HandleAsync_CountsOnlyTheNegativeLegOfACategorizedLoanPaymentAsExpense()
+    {
+        var userId = Guid.CreateVersion7();
+        var checking = CreateAccount("Caja Rural", AccountType.Checking, "EUR", userId);
+        var mortgage = CreateAccount("Hipoteca", AccountType.Mortgage, "EUR", userId);
+        var home = CreateCategory("Rent/Mortgage", CategoryType.Expense, null, "#3B82F6", userId);
+
+        await Context.Accounts.AddRangeAsync(
+            new[] { checking, mortgage },
+            TestContext.Current.CancellationToken);
+        await Context.Categories.AddAsync(home, TestContext.Current.CancellationToken);
+
+        var payment = Transaction.CreateLoanPayment(
+            500m,
+            200m,
+            "Mortgage payment",
+            checking.Id.Value,
+            mortgage.Id.Value,
+            new DateOnly(2025, 10, 1),
+            userId);
+        payment.From.ChangeCategory(home.Id, userId);
+        payment.To.ChangeCategory(home.Id, userId);
+
+        await Context.Transactions.AddRangeAsync(
+            new[] { payment.From, payment.To },
+            TestContext.Current.CancellationToken);
+        await Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var expense = await _handler.HandleAsync(
+            new GetCategoryBreakdownQuery(Month: 10, Year: 2025, Currency: "EUR", Type: "Expense"),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(expense.IsSuccess);
+        Assert.Equal(500m, expense.Value.Total);
+        var slice = Assert.Single(expense.Value.Slices);
+        Assert.Equal(home.Id.Value, slice.CategoryId);
+        Assert.Equal("Rent/Mortgage", slice.Name);
+        Assert.Equal("#3B82F6", slice.Color);
+        Assert.Equal(500m, slice.Amount);
+
+        var income = await _handler.HandleAsync(
+            new GetCategoryBreakdownQuery(Month: 10, Year: 2025, Currency: "EUR", Type: "Income"),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(income.IsSuccess);
+        Assert.Equal(0m, income.Value.Total);
+        Assert.Empty(income.Value.Slices);
+    }
+
+    [Fact]
     public async Task HandleAsync_ConvertsAmountsToTheRequestedCurrency()
     {
         var userId = Guid.CreateVersion7();

@@ -6,6 +6,7 @@ using Clovance.ApiService.Features.Categories;
 using Clovance.ApiService.Features.Categories.CreateCategory;
 using Clovance.ApiService.Features.Summary.GetCategoryBreakdown;
 using Clovance.ApiService.Features.Transactions;
+using Clovance.ApiService.Features.Transactions.CreateLoanPayment;
 using Clovance.ApiService.Features.Transactions.CreateTransaction;
 
 namespace Clovance.IntegrationTests.Features.Summary;
@@ -74,6 +75,43 @@ public class GetCategoryBreakdownEndpointTests : SummaryIntegrationTestBase
 
         Assert.Equal(CategoryType.Expense, expense.Type);
         Assert.Equal(50m, expense.Total);
+    }
+
+    [Fact]
+    public async Task GetCategoryBreakdown_CountsOnlyTheNegativeLegOfACategorizedLoanPayment()
+    {
+        AuthenticateAsAdminUser();
+
+        var fromAccount = await CreateAssetAccountAsync();
+        var toAccount = await CreateLiabilityAccountAsync();
+        var marker = Guid.CreateVersion7().ToString("N");
+        var home = await CreateCategoryAsync($"Rent-Mortgage-{marker}", CategoryType.Expense, null, "#3B82F6");
+
+        var paymentResponse = await Client.PostAsJsonAsync(
+            "/api/transactions/loan-payment",
+            new CreateLoanPaymentCommand(
+                new DateOnly(2025, 10, 1),
+                $"Mortgage-{marker}",
+                500m,
+                200m,
+                fromAccount.Id,
+                toAccount.Id,
+                home.Id),
+            TestContext.Current.CancellationToken);
+        paymentResponse.EnsureSuccessStatusCode();
+
+        var expense = await GetBreakdownAsync(month: 10, year: 2025, type: "Expense");
+
+        Assert.Equal(500m, expense.Total);
+        var slice = Assert.Single(expense.Slices);
+        Assert.Equal(home.Id, slice.CategoryId);
+        Assert.Equal($"Rent-Mortgage-{marker}", slice.Name);
+        Assert.Equal(500m, slice.Amount);
+
+        var income = await GetBreakdownAsync(month: 10, year: 2025, type: "Income");
+
+        Assert.Equal(0m, income.Total);
+        Assert.Empty(income.Slices);
     }
 
     [Fact]
