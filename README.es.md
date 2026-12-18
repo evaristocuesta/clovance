@@ -12,17 +12,18 @@
 [![Self-hosted](https://img.shields.io/badge/Self--hosted-yes-2ea44f)](#)
 [![Languages](https://img.shields.io/badge/UI-English%20%7C%20Espa%C3%B1ol-informational)](#)
 
-Clovance te ayuda a llevar el control de tu dinero sin renunciar a tu privacidad: registra gastos e ingresos, gestiona varias cuentas, transfiere entre ellas, controla préstamos y analiza tus patrones de gasto. **Tus datos se quedan en tu servidor**, no en la nube de nadie, y **no hay suscripción mensual**.
+Clovance te ayuda a llevar el control de tu dinero sin renunciar a tu privacidad: registra y categoriza gastos e ingresos, gestiona varias cuentas, transfiere entre ellas, controla préstamos y analiza tus patrones de gasto por categoría. **Tus datos se quedan en tu servidor**, no en la nube de nadie, y **no hay suscripción mensual**.
 
 📖 [Read in English](README.md) · **Documentación:** [evaristocuesta.github.io/clovance](https://evaristocuesta.github.io/clovance/index.es.html)
 
-![Clovance](docs/images/clovance-screenshot-01.jpg)
+![Clovance transacciones](docs/images/clovance-screenshot-01.jpg)
 
 ## ✨ ¿Qué puedes hacer con Clovance?
 
 - 📊 **Visión completa de tus finanzas**: saldo por cuenta, movimientos y estadísticas de gasto/ingreso.
 - 💸 **Registrar gastos e ingresos** con historial claro y categorizado.
-- 🏦 **Gestionar varias cuentas** (efectivo, bancos, tarjetas, ahorro) en un solo lugar.
+- 🏷️ **Categorías**: crea tus propias categorías de ingreso y gasto (dos niveles, con colores), consulta la categoría de cada movimiento en el listado, filtra transacciones por categoría y descubre a dónde va tu dinero con el desglose por categoría.
+- 🏦 **Resumen de cuentas**: consulta el saldo y tipo de cada cuenta, agrupa activos, pasivos y cuentas archivadas y revisa tu patrimonio neto, activos totales y pasivos totales en un solo lugar (efectivo, bancos, tarjetas, ahorro, préstamos e hipotecas).
 - 🔁 **Transferencias entre cuentas** sin duplicar movimientos.
 - 💳 **Controlar préstamos** y su evolución.
 - 📈 **Estadísticas y flujos de caja** para entender a dónde va tu dinero.
@@ -56,8 +57,12 @@ Los scripts también soportan `uninstall` y `update`. Guía completa: [Guía de 
 
 ## 🖼️ Capturas
 
-![Clovance](docs/images/clovance-screenshot-02.jpg)
-![Clovance](docs/images/clovance-screenshot-03.jpg)
+![Resumen de Clovance](docs/images/clovance-screenshot-02.jpg)
+![Flujo de caja y ranking de cuentas de Clovance](docs/images/clovance-screenshot-03.jpg)
+![Desglose por categoría de Clovance](docs/images/clovance-screenshot-04.jpg)
+![Gestión de categorías de Clovance](docs/images/clovance-screenshot-05.jpg)
+![Formulario de transacción con selector de categoría de Clovance](docs/images/clovance-screenshot-06.jpg)
+![Resumen de cuentas de Clovance con saldos y totales](docs/images/clovance-screenshot-07.jpg)
 
 ## ❓ Preguntas frecuentes
 

@@ -2,30 +2,35 @@
 layout: home
 title: Clovance
 seo_title: Clovance — Finanzas personales autoalojadas
-description: Clovance es una app de finanzas personales self-hosted y open source para controlar gastos, ingresos, cuentas, transferencias y préstamos en tu servidor.
+description: Clovance es una app de finanzas personales self-hosted y open source para registrar y categorizar gastos e ingresos, cuentas, transferencias y préstamos en tu servidor.
 lang: es
 translation: /
 tagline: Tus finanzas personales, en tu propio servidor.
-hero_sub: Registra gastos e ingresos, gestiona varias cuentas, transfiere entre ellas, controla préstamos y entiende a dónde va tu dinero, sin renunciar a tu privacidad.
+hero_sub: Registra y categoriza gastos e ingresos, gestiona varias cuentas, transfiere entre ellas, controla préstamos y entiende a dónde va tu dinero por categoría, sin renunciar a tu privacidad.
 ---
 
-Clovance te ayuda a llevar el control de tu dinero sin renunciar a tu privacidad: registra gastos e ingresos, gestiona varias cuentas, transfiere entre ellas, controla préstamos y analiza tus patrones de gasto. **Tus datos se quedan en tu servidor**, no en la nube de nadie, y **no hay suscripción mensual**.
+Clovance te ayuda a llevar el control de tu dinero sin renunciar a tu privacidad: registra y categoriza gastos e ingresos, gestiona varias cuentas, transfiere entre ellas, controla préstamos y analiza tus patrones de gasto por categoría. **Tus datos se quedan en tu servidor**, no en la nube de nadie, y **no hay suscripción mensual**.
 
-<img src="./images/clovance-screenshot-01.jpg" alt="Vista de transacciones de Clovance" width="1283" height="608" decoding="async">
+<img src="./images/clovance-screenshot-01.jpg" alt="Vista de transacciones de Clovance con filtro por categoría" width="1280" height="760" decoding="async">
 
 ## ✨ ¿Qué puedes hacer con Clovance?
 
 - 📊 **Visión completa de tus finanzas**: saldo por cuenta, movimientos y estadísticas de gasto/ingreso.
 - 💸 **Registrar gastos e ingresos** con historial claro y categorizado.
-- 🏦 **Gestionar varias cuentas** (efectivo, bancos, tarjetas, ahorro) en un solo lugar.
+- 🏷️ **Categorías**: crea tus propias categorías de ingreso y gasto (dos niveles, con colores), consulta la categoría de cada movimiento en el listado, filtra transacciones por categoría y descubre a dónde va tu dinero con el desglose por categoría.
+- 🏦 **Resumen de cuentas**: consulta el saldo y tipo de cada cuenta, agrupa activos, pasivos y cuentas archivadas y revisa tu patrimonio neto, activos totales y pasivos totales en un solo lugar (efectivo, bancos, tarjetas, ahorro, préstamos e hipotecas).
 - 🔁 **Transferencias entre cuentas** sin duplicar movimientos.
 - 💳 **Controlar préstamos** y su evolución.
 - 📈 **Estadísticas y flujos de caja** para entender a dónde va tu dinero.
 - 🌍 **Interfaz en inglés y español.**
 - 🔒 **Autenticación segura** (JWT) y datos bajo tu control.
 
-<img src="./images/clovance-screenshot-02.jpg" alt="Panel de resumen de Clovance" width="1279" height="671" loading="lazy" decoding="async">
-<img src="./images/clovance-screenshot-03.jpg" alt="Flujo de caja y ranking de cuentas de Clovance" width="1281" height="877" loading="lazy" decoding="async">
+<img src="./images/clovance-screenshot-02.jpg" alt="Panel de resumen de Clovance" width="1280" height="760" loading="lazy" decoding="async">
+<img src="./images/clovance-screenshot-03.jpg" alt="Flujo de caja y ranking de cuentas de Clovance" width="1280" height="877" loading="lazy" decoding="async">
+<img src="./images/clovance-screenshot-04.jpg" alt="Desglose por categoría de Clovance" width="1280" height="760" loading="lazy" decoding="async">
+<img src="./images/clovance-screenshot-05.jpg" alt="Gestión de categorías de Clovance" width="1280" height="900" loading="lazy" decoding="async">
+<img src="./images/clovance-screenshot-06.jpg" alt="Formulario de transacción con selector de categoría de Clovance" width="1280" height="900" loading="lazy" decoding="async">
+<img src="./images/clovance-screenshot-07.jpg" alt="Resumen de cuentas de Clovance con saldos y totales" width="1280" height="1180" loading="lazy" decoding="async">
 
 ## 🔒 Privacidad y self-hosting
 
