@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, OnInit, output } from '@angular/core';
 import { Account } from '@features/accounts/models/account.model';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { TransactionFilters } from '../services/transaction.service';
@@ -30,8 +30,9 @@ interface CategoryFilterGroup {
   templateUrl: './transactions-filter.html',
   styleUrl: './transactions-filter.css',
 })
-export class TransactionsFilter {
+export class TransactionsFilter implements OnInit {
   readonly accounts = input<Account[]>([]);
+  readonly initialAccountId = input<string | null>(null);
   readonly applyFilters = output<TransactionFilters>();
 
   private readonly categoryService = inject(CategoryService);
@@ -65,6 +66,14 @@ export class TransactionsFilter {
     categoryId: '',
     includeSubcategories: false,
   });
+
+  ngOnInit(): void {
+    const accountId = this.initialAccountId();
+
+    if (accountId) {
+      this.filterForm.accountId().value.set(accountId);
+    }
+  }
 
   protected readonly filterForm = form(
     this.filterState,

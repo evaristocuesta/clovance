@@ -37,14 +37,18 @@ public static class TransactionSummaryQueries
             {
                 var accountCurrency = g.First().Currency.Code;
                 var rate = exchangeRates[accountCurrency];
+                var income = g.Where(t => t.Type != TransactionType.Transfer && t.Amount.Value > 0).Sum(t => t.Amount.Value);
+                var expenses = g.Where(t => t.Type != TransactionType.Transfer && t.Amount.Value < 0).Sum(t => t.Amount.Value);
+                var transferIn = g.Where(t => t.Type == TransactionType.Transfer && t.Amount.Value > 0).Sum(t => t.Amount.Value);
+                var transferOut = g.Where(t => t.Type == TransactionType.Transfer && t.Amount.Value < 0).Sum(t => t.Amount.Value);
 
                 return new DailyAccountFlow(
                     g.Key.Date.Value,
                     g.Key.AccountId,
-                    Income: g.Sum(t => t.Type != TransactionType.Transfer && t.Amount.Value > 0 ? t.Amount.Value * rate : 0m),
-                    Expenses: g.Sum(t => t.Type != TransactionType.Transfer && t.Amount.Value < 0 ? t.Amount.Value * rate : 0m),
-                    TransferIn: g.Sum(t => t.Type == TransactionType.Transfer && t.Amount.Value > 0 ? t.Amount.Value * rate : 0m),
-                    TransferOut: g.Sum(t => t.Type == TransactionType.Transfer && t.Amount.Value < 0 ? t.Amount.Value * rate : 0m));
+                    Income: income * rate,
+                    Expenses: expenses * rate,
+                    TransferIn: transferIn * rate,
+                    TransferOut: transferOut * rate);
             })
             .ToList();
     }
@@ -78,7 +82,7 @@ public static class TransactionSummaryQueries
                 {
                     var accountCurrency = g.First().Currency.Code;
                     var rate = exchangeRates[accountCurrency];
-                    return g.Sum(t => t.Amount.Value * rate);
+                    return g.Sum(t => t.Amount.Value) * rate;
                 });
     }
 

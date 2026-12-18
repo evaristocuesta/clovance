@@ -52,6 +52,31 @@ public class CreateAccountCommandHandlerTests : AccountHandlerTestBase
     }
 
     [Fact]
+    public async Task HandleAsync_WhenOpeningDateIsInTheFuture_ReturnsZeroBalance()
+    {
+        var userId = Guid.CreateVersion7();
+        Authenticate(userId);
+
+        var futureOpeningDate = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(2);
+        var command = new CreateAccountCommand(
+            "Future account",
+            AccountType.Checking,
+            "EUR",
+            1500m,
+            futureOpeningDate,
+            "Opening Balance");
+
+        var result = await _handler.HandleAsync(command, TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(0m, result.Value.Account.Balance);
+
+        var transaction = await Context.Transactions.SingleAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(futureOpeningDate, transaction.Date.Value);
+        Assert.Equal(1500m, transaction.Amount.Value);
+    }
+
+    [Fact]
     public async Task HandleAsync_WhenUserIsNotAuthenticated_ReturnsUnauthorizedError()
     {
         HttpContextAccessor.HttpContext.Returns(new DefaultHttpContext());

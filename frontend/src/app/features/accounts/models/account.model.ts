@@ -1,8 +1,10 @@
 export interface Account {
   id: string;
   name: string;
-  type: '' |'Checking' | 'Savings' | 'Cash' | 'CreditCard' | 'Loan' | 'Mortgage' | 'Investment';
+  type: '' | 'Checking' | 'Savings' | 'Cash' | 'CreditCard' | 'Loan' | 'Mortgage' | 'Investment';
   currency: string;
+  /** Current balance in the account's own currency. Zero for archived accounts. */
+  balance?: number;
   isDeleted?: boolean;
   /** Optimistic concurrency token. Sent back on update so a stale edit is refused. */
   version: number;

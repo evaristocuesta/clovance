@@ -4,7 +4,7 @@ import { Account } from '@features/accounts/models/account.model';
 import { Currency } from '@features/accounts/models/currency.model';
 import { EChart, EChartsOption } from '@shared/ui/echart/echart';
 import { AccountBalancePoint, AccountCashflowBreakdown } from '../models/summary.model';
-import { formatCurrency } from '@shared/utils/currency-utils';
+import { formatCurrency, normalizeDisplayAmount } from '@shared/utils/currency-utils';
 
 @Component({
   selector: 'app-account-ranking',
@@ -33,11 +33,16 @@ export class AccountRanking {
 
     const rawEntries = this.metric() === 'balance'
       ? (this.balanceByAccount() ?? [])
-          .map((entry) => ({ name: nameById[entry.accountId] ?? entry.accountId, value: entry.balance }))
+          .map((entry) => ({
+            name: nameById[entry.accountId] ?? entry.accountId,
+            value: normalizeDisplayAmount(entry.balance),
+          }))
       : (this.cashflowByAccount() ?? [])
           .map((entry) => ({
             name: nameById[entry.accountId] ?? entry.accountId,
-            value: Math.abs(this.metric() === 'income' ? entry.income : entry.expenses),
+            value: normalizeDisplayAmount(
+              Math.abs(this.metric() === 'income' ? entry.income : entry.expenses),
+            ),
           }));
 
     const entries = rawEntries

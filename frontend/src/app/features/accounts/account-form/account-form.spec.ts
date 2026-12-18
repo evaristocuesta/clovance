@@ -3,6 +3,7 @@ import { of } from 'rxjs';
 
 import { AccountForm } from './account-form';
 import { AccountService } from '../services/account.service';
+import { toDateOnlyString } from '@shared/utils/date-utils';
 
 describe('AccountForm', () => {
   let component: AccountForm;
@@ -51,5 +52,24 @@ describe('AccountForm', () => {
     component.account.update((account) => ({ ...account, type: 'Checking' }));
 
     expect(component.openingBalanceHint()).toBeNull();
+  });
+
+  it('warns when the opening date is in the future', () => {
+    const future = new Date();
+    future.setDate(future.getDate() + 1);
+    component.account.update((account) => ({ ...account, openingDate: toDateOnlyString(future) }));
+
+    expect(component.openingDateIsInFuture()).toBe(true);
+  });
+
+  it('does not warn when the opening date is today or in the past', () => {
+    const today = new Date();
+    component.account.update((account) => ({ ...account, openingDate: toDateOnlyString(today) }));
+    expect(component.openingDateIsInFuture()).toBe(false);
+
+    const past = new Date();
+    past.setDate(past.getDate() - 1);
+    component.account.update((account) => ({ ...account, openingDate: toDateOnlyString(past) }));
+    expect(component.openingDateIsInFuture()).toBe(false);
   });
 });

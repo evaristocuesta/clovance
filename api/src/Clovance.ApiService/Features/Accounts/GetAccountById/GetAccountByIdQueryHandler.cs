@@ -19,15 +19,20 @@ public class GetAccountByIdQueryHandler : IHandler<GetAccountByIdQuery, Result<G
         var account = await _dbContext
             .Accounts
             .AsNoTracking()
-            .Where(a => a.Id == AccountId.Create(command.Id))
-            .Select(a => a.ToDto())
-            .FirstOrDefaultAsync(cancellationToken);
+            .FirstOrDefaultAsync(a => a.Id == AccountId.Create(command.Id), cancellationToken);
 
         if (account is null)
         {
             return Result<GetAccountByIdResult>.Failure(AppErrors.Accounts.AccountNotFound());
         }
 
-        return Result<GetAccountByIdResult>.Success(new GetAccountByIdResult(account));
+        var balance = await AccountBalanceQueries.GetBalanceAsync(
+            _dbContext,
+            account,
+            AccountBalanceQueries.GetCutoffDate(DateTime.UtcNow),
+            cancellationToken);
+
+        return Result<GetAccountByIdResult>.Success(
+            new GetAccountByIdResult(account.ToDto(balance)));
     }
 }

@@ -50,6 +50,13 @@ public class CreateAccountCommandHandler : IHandler<CreateAccountCommand, Result
         
 
         await _context.SaveChangesAsync(cancellationToken);
-        return Result<CreateAccountResult>.Success(new CreateAccountResult(account.ToDto()));
+
+        var balance = await AccountBalanceQueries.GetBalanceAsync(
+            _context,
+            account,
+            AccountBalanceQueries.GetCutoffDate(DateTime.UtcNow),
+            cancellationToken);
+
+        return Result<CreateAccountResult>.Success(new CreateAccountResult(account.ToDto(balance)));
     }
 }

@@ -18,9 +18,18 @@ public class GetAccountsQueryHandler : IHandler<GetAccountsQuery, Result<GetAcco
         var accounts = await _dbContext
             .Accounts
             .AsNoTracking()
-            .Select(a => a.ToDto())
             .ToListAsync(cancellationToken);
 
-        return Result<GetAccountsResult>.Success(new GetAccountsResult(accounts));
+        var balances = await AccountBalanceQueries.GetBalancesAsync(
+            _dbContext,
+            AccountBalanceQueries.GetCutoffDate(DateTime.UtcNow),
+            cancellationToken);
+
+        var accountDtos = accounts
+            .Select(account => account.ToDto(
+                balance: account.IsDeleted ? 0m : balances.GetValueOrDefault(account.Id.Value)))
+            .ToList();
+
+        return Result<GetAccountsResult>.Success(new GetAccountsResult(accountDtos));
     }
 }
