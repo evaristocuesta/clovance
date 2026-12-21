@@ -189,6 +189,20 @@ public static class AppErrors
 
         public static Error TypeTransitionNotAllowed() =>
             CreateBadRequest(ErrorCodes.Transactions.TypeTransitionNotAllowed, "Transaction type transition is not allowed.");
+
+        public static Error DateRequired() =>
+            CreateBadRequest(ErrorCodes.Transactions.DateRequired, "Date is required.");
+    }
+
+    public static class RecurringTransactions
+    {
+        public static Error NotFound() =>
+            CreateNotFound(ErrorCodes.RecurringTransactions.NotFound, "Recurring transaction not found.");
+
+        public static Error CompletedCannotBeChanged() =>
+            CreateConflict(
+                ErrorCodes.RecurringTransactions.CompletedCannotBeChanged,
+                "Completed recurring transactions cannot be paused or resumed.");
     }
 
     private static Error CreateUnauthorized(string code, string description) =>

@@ -1,10 +1,6 @@
 ﻿using System.Security.Claims;
-using Clovance.ApiService.Domain.Accounts;
-using Clovance.ApiService.Domain.Categories;
-using Clovance.ApiService.Domain.Transactions;
 using Clovance.ApiService.Features.Shared;
 using Clovance.ApiService.Infrastructure.Database;
-using Microsoft.EntityFrameworkCore;
 
 namespace Clovance.ApiService.Features.Transactions.CreateLoanPayment;
 
@@ -31,67 +27,25 @@ public class CreateLoanPaymentCommandHandler : IHandler<CreateLoanPaymentCommand
             return Result<CreateLoanPaymentResult>.Failure(AppErrors.Auth.UserNotAuthenticated());
         }
 
-        var accountFrom = await _context
-            .Accounts
-            .AsNoTracking()
-            .FirstOrDefaultAsync(t => t.Id == AccountId.Create(command.FromAccountId), cancellationToken);
-
-        if (accountFrom is null)
-        {
-            return Result<CreateLoanPaymentResult>.Failure(AppErrors.Accounts.AccountNotFound());
-        }
-
-        if (accountFrom.CanBeUsedForFromLoanPayment is false)
-        {
-            return Result<CreateLoanPaymentResult>.Failure(AppErrors.Accounts.InvalidAccount());
-        }
-
-        var accountTo = await _context
-            .Accounts
-            .AsNoTracking()
-            .FirstOrDefaultAsync(t => t.Id == AccountId.Create(command.ToAccountId), cancellationToken);
-
-        if (accountTo is null)
-        {
-            return Result<CreateLoanPaymentResult>.Failure(AppErrors.Accounts.AccountNotFound());
-        }
-
-        if (accountTo.CanBeUsedForToLoanPayment is false)
-        {
-            return Result<CreateLoanPaymentResult>.Failure(AppErrors.Accounts.InvalidAccount());
-        }
-
-        if (command.CategoryId.HasValue && accountTo.Type == AccountType.CreditCard)
-        {
-            return Result<CreateLoanPaymentResult>.Failure(
-                AppErrors.Categories.NotAllowedForCreditCardPayment());
-        }
-
-        var categoryResult = await CategoryAssignment.ResolveAsync(
+        var creationResult = await TransactionCreation.CreateLoanPaymentAsync(
             _context,
-            command.CategoryId,
-            CategoryType.Expense,
-            cancellationToken);
-
-        if (categoryResult.IsFailure)
-        {
-            return Result<CreateLoanPaymentResult>.Failure(categoryResult.Error!);
-        }
-
-        var category = categoryResult.Value;
-
-        var loanPayment = Transaction.CreateLoanPayment(
             command.Amount,
             command.PrincipalAmount,
             command.Description,
             command.FromAccountId,
             command.ToAccountId,
+            command.CategoryId,
             command.Date,
-            userId
-        );
+            userId,
+            cancellationToken);
 
-        loanPayment.From.ChangeCategory(category?.Id, userId);
-        loanPayment.To.ChangeCategory(category?.Id, userId);
+        if (creationResult.IsFailure)
+        {
+            return Result<CreateLoanPaymentResult>.Failure(creationResult.Error!);
+        }
+
+        var created = creationResult.Value;
+        var loanPayment = created.Payment;
 
         await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
 
@@ -106,7 +60,7 @@ public class CreateLoanPaymentCommandHandler : IHandler<CreateLoanPaymentCommand
 
         return Result<CreateLoanPaymentResult>.Success(
             new CreateLoanPaymentResult(
-                loanPayment.From.ToDto(category: category),
-                loanPayment.To.ToDto(category: category)));
+                loanPayment.From.ToDto(category: created.Category),
+                loanPayment.To.ToDto(category: created.Category)));
     }
 }

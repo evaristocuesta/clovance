@@ -1,9 +1,6 @@
 ﻿using System.Security.Claims;
-using Clovance.ApiService.Domain.Accounts;
-using Clovance.ApiService.Domain.Transactions;
 using Clovance.ApiService.Features.Shared;
 using Clovance.ApiService.Infrastructure.Database;
-using Microsoft.EntityFrameworkCore;
 
 namespace Clovance.ApiService.Features.Transactions.CreateTranfer;
 
@@ -30,44 +27,22 @@ public class CreateTransferCommandHandler : IHandler<CreateTransferCommand, Resu
             return Result<CreateTransferResult>.Failure(AppErrors.Auth.UserNotAuthenticated());
         }
 
-        var accountFrom = await _context
-            .Accounts
-            .AsNoTracking()
-            .FirstOrDefaultAsync(t => t.Id == AccountId.Create(command.FromAccountId), cancellationToken);
-
-        if (accountFrom is null)
-        {
-            return Result<CreateTransferResult>.Failure(AppErrors.Accounts.AccountNotFound());
-        }
-
-        if (accountFrom.CanBeUsedForTransfer is false)
-        {
-            return Result<CreateTransferResult>.Failure(AppErrors.Accounts.InvalidAccount());
-        }
-
-        var accountTo = await _context
-            .Accounts
-            .AsNoTracking()
-            .FirstOrDefaultAsync(t => t.Id == AccountId.Create(command.ToAccountId), cancellationToken);
-
-        if (accountTo is null)
-        {
-            return Result<CreateTransferResult>.Failure(AppErrors.Accounts.AccountNotFound());
-        }
-
-        if (accountTo.CanBeUsedForTransfer is false)
-        {
-            return Result<CreateTransferResult>.Failure(AppErrors.Accounts.InvalidAccount());
-        }
-
-        var transfer = Transaction.CreateTransfer(
+        var creationResult = await TransactionCreation.CreateTransferAsync(
+            _context,
             command.Amount,
             command.Description,
             command.FromAccountId,
             command.ToAccountId,
             command.Date,
-            userId
-        );
+            userId,
+            cancellationToken);
+
+        if (creationResult.IsFailure)
+        {
+            return Result<CreateTransferResult>.Failure(creationResult.Error!);
+        }
+
+        var transfer = creationResult.Value;
 
         await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
 
@@ -82,7 +57,7 @@ public class CreateTransferCommandHandler : IHandler<CreateTransferCommand, Resu
 
         return Result<CreateTransferResult>.Success(
             new CreateTransferResult(
-                transfer.From.ToDto(), 
+                transfer.From.ToDto(),
                 transfer.To.ToDto()));
     }
 }

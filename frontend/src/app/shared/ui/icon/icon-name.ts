@@ -33,4 +33,7 @@ export type IconName =
   | 'chevron-right'
   | 'check-circle'
   | 'exclamation-circle'
-  | 'info-circle';
+  | 'info-circle'
+  | 'repeat'
+  | 'pause'
+  | 'play';

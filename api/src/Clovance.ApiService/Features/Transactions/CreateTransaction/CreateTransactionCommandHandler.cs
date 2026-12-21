@@ -1,10 +1,7 @@
 ﻿using System.Security.Claims;
-using Clovance.ApiService.Domain.Accounts;
-using Clovance.ApiService.Domain.Categories;
 using Clovance.ApiService.Domain.Transactions;
 using Clovance.ApiService.Features.Shared;
 using Clovance.ApiService.Infrastructure.Database;
-using Microsoft.EntityFrameworkCore;
 
 namespace Clovance.ApiService.Features.Transactions.CreateTransaction;
 
@@ -31,47 +28,28 @@ public class CreateTransactionCommandHandler : IHandler<CreateTransactionCommand
             return Result<CreateTransactionResult>.Failure(AppErrors.Auth.UserNotAuthenticated());
         }
 
-        var account = await _context
-            .Accounts
-            .AsNoTracking()
-            .FirstOrDefaultAsync(t => t.Id == AccountId.Create(command.AccountId), cancellationToken);
-
-        if (account is null)
-        {
-            return Result<CreateTransactionResult>.Failure(AppErrors.Accounts.AccountNotFound());
-        }
-
-        var requiredCategoryType = command.Type == TransactionType.Income
-            ? CategoryType.Income
-            : CategoryType.Expense;
-
-        var categoryResult = await CategoryAssignment.ResolveAsync(
+        var creationResult = await TransactionCreation.CreateSingleAsync(
             _context,
+            command.Type,
+            command.Amount,
+            command.Description,
+            command.AccountId,
             command.CategoryId,
-            requiredCategoryType,
+            command.Date,
+            userId,
             cancellationToken);
 
-        if (categoryResult.IsFailure)
+        if (creationResult.IsFailure)
         {
-            return Result<CreateTransactionResult>.Failure(categoryResult.Error!);
+            return Result<CreateTransactionResult>.Failure(creationResult.Error!);
         }
 
-        var transaction = await _context.Transactions.AddAsync(
-            Transaction.Create(
-                command.Amount,
-                command.Type,
-                command.Description,
-                command.AccountId,
-                command.Date,
-                userId
-            )
-        );
+        var created = creationResult.Value;
 
-        transaction.Entity.ChangeCategory(categoryResult.Value?.Id, userId);
-
+        await _context.Transactions.AddAsync(created.Transaction, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
 
         return Result<CreateTransactionResult>.Success(
-            new CreateTransactionResult(transaction.Entity.ToDto(category: categoryResult.Value)));
+            new CreateTransactionResult(created.Transaction.ToDto(category: created.Category)));
     }
 }

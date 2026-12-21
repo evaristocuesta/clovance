@@ -26,6 +26,7 @@ export const routes: Routes = [
         children: [
             { path: 'accounts', loadComponent: () => import('@features/accounts/accounts/accounts').then(m => m.Accounts) }, 
             { path: 'transactions', loadComponent: () => import('@features/transactions/transactions/transactions').then(m => m.Transactions) }, 
+            { path: 'recurring', loadComponent: () => import('@features/recurring/recurring/recurring').then(m => m.Recurring) }, 
             { path: 'summary', loadComponent: () => import('@features/summary/summary/summary').then(m => m.Summary) }, 
             { path: 'users', canActivate: [adminGuard], loadComponent: () => import('@features/auth/users/users').then(m => m.Users) }, 
             { path: 'categories', canActivate: [adminGuard], loadComponent: () => import('@features/categories/categories/categories').then(m => m.Categories) }, 

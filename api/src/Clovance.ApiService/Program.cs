@@ -13,6 +13,7 @@ using Clovance.ApiService.Infrastructure.ForwardedHeaders;
 using Clovance.ApiService.Infrastructure.Frontend;
 using Clovance.ApiService.Infrastructure.HttpRequest;
 using Clovance.ApiService.Infrastructure.RateLimiting;
+using Clovance.ApiService.Infrastructure.RecurringTransactions;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
@@ -52,6 +53,7 @@ else
 }
 
 builder.Services.AddRefreshTokenCleanup(builder.Configuration);
+builder.Services.AddRecurringTransactions(builder.Configuration);
 builder.Services.AddUserInvitationService(builder.Configuration);
 builder.Services.AddPasswordReset(builder.Configuration);
 builder.Services.AddHttpClient<ICurrencyConverter, FrankfurterCurrencyConverter>();

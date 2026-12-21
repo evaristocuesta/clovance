@@ -17,7 +17,7 @@ namespace Clovance.ApiService.Infrastructure.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
@@ -179,6 +179,144 @@ namespace Clovance.ApiService.Infrastructure.Database.Migrations
                     b.ToTable("categories", null, t =>
                         {
                             t.HasCheckConstraint("ck_categories_type_is_valid", "type IN ('Income', 'Expense')");
+                        });
+                });
+
+            modelBuilder.Entity("Clovance.ApiService.Domain.RecurringTransactions.RecurringTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid?>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)")
+                        .HasColumnName("description");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date")
+                        .HasColumnName("end_date");
+
+                    b.Property<string>("Frequency")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("frequency");
+
+                    b.Property<int>("Interval")
+                        .HasColumnType("integer")
+                        .HasColumnName("interval");
+
+                    b.Property<string>("LastErrorCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("last_error_code");
+
+                    b.Property<DateOnly?>("LastGeneratedDate")
+                        .HasColumnType("date")
+                        .HasColumnName("last_generated_date");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("uuid")
+                        .HasColumnName("modified_by");
+
+                    b.Property<DateOnly?>("NextOccurrenceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("next_occurrence_date");
+
+                    b.Property<decimal?>("PrincipalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("principal_amount");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid?>("ToAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("to_account_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.Property<uint>("Xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_recurring_transactions");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_recurring_transactions_account_id");
+
+                    b.HasIndex("CategoryId")
+                        .HasDatabaseName("ix_recurring_transactions_category_id");
+
+                    b.HasIndex("ToAccountId")
+                        .HasDatabaseName("ix_recurring_transactions_to_account_id");
+
+                    b.HasIndex("Status", "NextOccurrenceDate")
+                        .HasDatabaseName("ix_recurring_transactions_status_next_occurrence_date");
+
+                    b.ToTable("recurring_transactions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_recurring_transactions_accounts_valid", "((type IN ('Transfer', 'LoanPayment') AND to_account_id IS NOT NULL AND to_account_id <> account_id) OR (type IN ('Income', 'Expense') AND to_account_id IS NULL))");
+
+                            t.HasCheckConstraint("ck_recurring_transactions_amount_positive", "amount > 0");
+
+                            t.HasCheckConstraint("ck_recurring_transactions_end_date_valid", "end_date IS NULL OR end_date >= start_date");
+
+                            t.HasCheckConstraint("ck_recurring_transactions_frequency_is_valid", "frequency IN ('Daily', 'Weekly', 'Monthly', 'Yearly')");
+
+                            t.HasCheckConstraint("ck_recurring_transactions_interval_positive", "interval > 0");
+
+                            t.HasCheckConstraint("ck_recurring_transactions_principal_amount_valid", "(type = 'LoanPayment' AND principal_amount > 0 AND principal_amount <= amount) OR (type <> 'LoanPayment' AND principal_amount IS NULL)");
+
+                            t.HasCheckConstraint("ck_recurring_transactions_status_is_valid", "status IN ('Active', 'Paused', 'NeedsAttention', 'Completed')");
+
+                            t.HasCheckConstraint("ck_recurring_transactions_transfer_without_category", "type <> 'Transfer' OR category_id IS NULL");
+
+                            t.HasCheckConstraint("ck_recurring_transactions_type_is_valid", "type IN ('Income', 'Expense', 'Transfer', 'LoanPayment')");
                         });
                 });
 
@@ -651,6 +789,28 @@ namespace Clovance.ApiService.Infrastructure.Database.Migrations
                         .HasConstraintName("fk_categories_categories_parent_id");
 
                     b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("Clovance.ApiService.Domain.RecurringTransactions.RecurringTransaction", b =>
+                {
+                    b.HasOne("Clovance.ApiService.Domain.Accounts.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_recurring_transactions_accounts_account_id");
+
+                    b.HasOne("Clovance.ApiService.Domain.Categories.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_recurring_transactions_categories_category_id");
+
+                    b.HasOne("Clovance.ApiService.Domain.Accounts.Account", null)
+                        .WithMany()
+                        .HasForeignKey("ToAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_recurring_transactions_accounts_to_account_id");
                 });
 
             modelBuilder.Entity("Clovance.ApiService.Domain.Transactions.Transaction", b =>

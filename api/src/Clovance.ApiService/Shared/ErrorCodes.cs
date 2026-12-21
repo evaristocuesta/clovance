@@ -126,4 +126,16 @@ public static class ErrorCodes
         public const string AccountsMustBeDifferent = "transactions.accounts.must_be_different";
         public const string PrincipalAmountMustBeLessThanOrEqualToAmount = "transactions.principal_amount.must_be_less_than_or_equal_to_amount";
     }
+
+    public static class RecurringTransactions
+    {
+        public const string IdRequired = "recurringTransactions.id.required";
+        public const string NotFound = "recurringTransactions.not_found";
+        public const string TypeInvalid = "recurringTransactions.type.invalid";
+        public const string FrequencyInvalid = "recurringTransactions.frequency.invalid";
+        public const string IntervalInvalid = "recurringTransactions.interval.invalid";
+        public const string StartDateRequired = "recurringTransactions.start_date.required";
+        public const string EndDateBeforeStart = "recurringTransactions.end_date.before_start";
+        public const string CompletedCannotBeChanged = "recurringTransactions.completed_cannot_be_changed";
+    }
 }
