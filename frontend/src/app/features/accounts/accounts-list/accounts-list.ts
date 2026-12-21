@@ -11,6 +11,8 @@ import { Account } from '../models/account.model';
 import { AccountTotals } from '../models/account-totals.model';
 import { ConfirmDialog } from '@shared/ui/confirm-dialog/confirm-dialog';
 import { DialogService } from '@shared/ui/dialog/dialog.service';
+import { SearchableSelect } from '@shared/ui/searchable-select/searchable-select';
+import type { SearchableSelectOption } from '@shared/ui/searchable-select/searchable-select';
 import {
   CURRENCY_STORAGE_KEY,
   formatCurrency,
@@ -19,7 +21,7 @@ import {
 
 @Component({
   selector: 'app-accounts-list',
-  imports: [TranslocoModule, AccountCard, Icon],
+  imports: [TranslocoModule, AccountCard, Icon, SearchableSelect],
   templateUrl: './accounts-list.html',
   styleUrl: './accounts-list.css',
 })
@@ -74,6 +76,13 @@ export class AccountsList {
 
   protected readonly currencySymbol = (code: string): string =>
     getCurrencySymbol(code, this.currencies());
+
+  protected readonly currencyOptions = computed<SearchableSelectOption[]>(() =>
+    this.availableCurrencies().map((code) => ({
+      value: code,
+      label: `${code} (${this.currencySymbol(code)})`,
+    })),
+  );
 
   protected readonly showCurrencySelector = computed(() => this.availableCurrencies().length > 1);
 

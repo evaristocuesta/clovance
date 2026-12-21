@@ -12,6 +12,8 @@ import { DescriptionAutocomplete } from './description-autocomplete';
   imports: [DescriptionAutocomplete, FormField],
   template: `<app-description-autocomplete
     [formField]="form.description"
+    [inputId]="inputId()"
+    [searchAllTypes]="searchAllTypes()"
     [type]="type()"
     [submitting]="submitting()"
   />`,
@@ -19,6 +21,8 @@ import { DescriptionAutocomplete } from './description-autocomplete';
 class Host {
   readonly model = signal({ description: '' });
   readonly form = form(this.model);
+  readonly inputId = signal('description');
+  readonly searchAllTypes = signal(false);
   readonly type = signal<Transaction['type']>('Expense');
   readonly submitting = signal(false);
 }
@@ -110,7 +114,7 @@ describe('DescriptionAutocomplete', () => {
 
     advance(1);
 
-    expect(getDescriptionSuggestions).toHaveBeenCalledWith('me', 'Expense');
+    expect(getDescriptionSuggestions).toHaveBeenCalledWith('me', 'Expense', 8, false);
     expect(options().map((option) => option.textContent?.trim())).toEqual(['Mercadona', 'Mercado']);
   });
 
@@ -123,9 +127,41 @@ describe('DescriptionAutocomplete', () => {
       type('pay');
       advance(250);
 
-      expect(getDescriptionSuggestions).toHaveBeenCalledWith('pay', transactionType);
+      expect(getDescriptionSuggestions).toHaveBeenCalledWith('pay', transactionType, 8, false);
     },
   );
+
+  it('searches all transaction types when searchAllTypes is enabled', () => {
+    host.searchAllTypes.set(true);
+    fixture.detectChanges();
+
+    type('me');
+    advance(250);
+
+    expect(getDescriptionSuggestions).toHaveBeenCalledWith('me', null, 8, true);
+  });
+
+  it('uses the configured input id and derives unique suggestion ids from it', () => {
+    host.inputId.set('transaction-description');
+    fixture.detectChanges();
+
+    const customInput = fixture.nativeElement.querySelector(
+      '#transaction-description',
+    ) as HTMLInputElement;
+    expect(customInput).not.toBeNull();
+
+    customInput.value = 'me';
+    customInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    advance(250);
+
+    expect(
+      fixture.nativeElement.querySelector('#transaction-description-suggestions'),
+    ).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('#transaction-description-suggestion-0'),
+    ).not.toBeNull();
+  });
 
   it('highlights a suggestion when the query differs only by accents', () => {
     getDescriptionSuggestions.mockReturnValue(

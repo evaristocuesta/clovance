@@ -10,6 +10,7 @@ public class DescriptionSuggestionsEndpoint : IApiEndPoint
         app.MapGet("/description-suggestions", async (
             string? query,
             TransactionType? type,
+            bool? includeAllTypes,
             int? limit,
             IHandler<DescriptionSuggestionsQuery, Result<IReadOnlyList<DescriptionSuggestionDto>>> handler,
             HttpContext httpContext,
@@ -17,7 +18,11 @@ public class DescriptionSuggestionsEndpoint : IApiEndPoint
         {
             // A missing query string must reach the validator instead of being rejected by the
             // framework as an unhandled BadHttpRequestException (which surfaced as a 500).
-            var request = new DescriptionSuggestionsQuery(query ?? string.Empty, type, limit ?? 8);
+            var request = new DescriptionSuggestionsQuery(
+                query ?? string.Empty,
+                type,
+                limit ?? 8,
+                includeAllTypes ?? false);
             var result = await handler.HandleAsync(request, cancellationToken);
 
             return result.IsSuccess

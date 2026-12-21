@@ -596,5 +596,10 @@
     "toAccountRequired": "La cuenta destino es obligatoria",
     "toAccountNotSameAsFromAccount": "La cuenta destino no puede ser la misma que la cuenta origen",
     "serverError": "Ocurrió un error al procesar la transacción. Inténtalo de nuevo más tarde."
+  },
+  "searchableSelect": {
+    "searchPlaceholder": "Buscar...",
+    "searchLabel": "Buscar opciones",
+    "noResults": "Sin resultados"
   }
 }

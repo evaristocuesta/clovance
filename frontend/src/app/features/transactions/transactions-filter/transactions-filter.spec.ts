@@ -1,5 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { By } from '@angular/platform-browser';
+import { of } from 'rxjs';
 
+import { Category } from '@features/categories/models/category.model';
+import { CategoryService } from '@features/categories/services/category.service';
+import { provideTestTransloco } from '@testing/test-transloco';
+import { DescriptionAutocomplete } from '../description-autocomplete/description-autocomplete';
 import { TransactionsFilter } from './transactions-filter';
 
 describe('TransactionsFilter', () => {
@@ -18,6 +25,15 @@ describe('TransactionsFilter', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('reuses the description autocomplete across all transaction types', () => {
+    const autocomplete = fixture.debugElement.query(By.directive(DescriptionAutocomplete))
+      .componentInstance as DescriptionAutocomplete;
+
+    expect(autocomplete.searchAllTypes()).toBe(true);
+    expect(autocomplete.inputId()).toBe('transaction-description');
+    expect(fixture.nativeElement.querySelector('#transaction-description')).not.toBeNull();
   });
 
   it('shows a validation error when the description search exceeds the maximum length', () => {
@@ -49,9 +65,78 @@ describe('TransactionsFilter', () => {
     freshFixture.detectChanges();
     await freshFixture.whenStable();
 
-    const accountSelect: HTMLSelectElement =
+    const accountTrigger: HTMLButtonElement =
       freshFixture.nativeElement.querySelector('#transaction-account');
 
-    expect(accountSelect.value).toBe('acc-1');
+    expect(accountTrigger.textContent).toContain('Everyday Checking');
+    freshFixture.destroy();
+  });
+});
+
+describe('TransactionsFilter category ordering', () => {
+  const category = (
+    id: string,
+    name: string,
+    type: Category['type'],
+    sortOrder: number,
+    parentId: string | null = null,
+  ): Category => ({
+    id,
+    name,
+    type,
+    parentId,
+    parentName: null,
+    color: null,
+    sortOrder,
+    isArchived: false,
+    usageCount: 0,
+    version: 1,
+  });
+
+  it('follows the per-type order from category management and keeps children under their parent', async () => {
+    const categories: Category[] = [
+      category('home', 'Home', 'Expense', 1),
+      category('everyday', 'Everyday', 'Expense', 0),
+      category('groceries', 'Groceries', 'Expense', 0, 'everyday'),
+      category('salary', 'Salary', 'Income', 0),
+      category('bonus', 'Bonus', 'Income', 1),
+    ];
+
+    await TestBed.configureTestingModule({
+      imports: [TransactionsFilter],
+      providers: [
+        provideHttpClient(),
+        provideTestTransloco(),
+        {
+          provide: CategoryService,
+          useValue: { getCategories: () => of(categories) },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(TransactionsFilter);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const trigger = fixture.nativeElement.querySelector(
+      '#transaction-category',
+    ) as HTMLButtonElement;
+    trigger.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const optionLabels = Array.from(
+      document.querySelectorAll('#transaction-category-listbox [role="option"]'),
+    ).map((option) => option.textContent?.trim());
+
+    expect(optionLabels).toEqual([
+      'All categories',
+      'Everyday',
+      'Groceries',
+      'Home',
+      'Salary',
+      'Bonus',
+    ]);
+    fixture.destroy();
   });
 });

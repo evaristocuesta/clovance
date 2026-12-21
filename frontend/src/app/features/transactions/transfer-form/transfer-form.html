@@ -1,102 +1,152 @@
 <app-dialog [title]="t('transactions.titleTransfer')" *transloco="let t">
-  <form dialog-body id="transfer-form" [formRoot]="transferForm" class="space-y-4 md:space-y-6" novalidate>
+  <form
+    dialog-body
+    id="transfer-form"
+    [formRoot]="transferForm"
+    class="space-y-4 md:space-y-6"
+    novalidate
+  >
     <div class="pb-4">
       <label for="date" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{
-        t('transactions.dateLabel') }}</label>
-      <input type="date" id="date" [formField]="transferForm.date" autocomplete="given-name"
+        t('transactions.dateLabel')
+      }}</label>
+      <input
+        type="date"
+        id="date"
+        [formField]="transferForm.date"
+        autocomplete="given-name"
         placeholder="{{ t('transactions.datePlaceholder') }}"
         class="bg-gray-50 border text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
         [class.border-red-500]="transferForm.date().invalid() && transferForm.date().touched()"
         [class.border-gray-300]="!transferForm.date().invalid() || !transferForm.date().touched()"
         [class.dark:border-red-500]="transferForm.date().invalid() && transferForm.date().touched()"
-        [class.dark:border-gray-600]="!transferForm.date().invalid() || !transferForm.date().touched()">
-      @if (transferForm.date().touched() && transferForm.date().errors().length &&
-      transferForm.date().errors()[0].message) {
-      <p class="mt-2 text-sm text-red-600 dark:text-red-500">{{ t(transferForm.date().errors()[0].message!) }}</p>
+        [class.dark:border-gray-600]="
+          !transferForm.date().invalid() || !transferForm.date().touched()
+        "
+      />
+      @if (
+        transferForm.date().touched() &&
+        transferForm.date().errors().length &&
+        transferForm.date().errors()[0].message
+      ) {
+        <p class="mt-2 text-sm text-red-600 dark:text-red-500">
+          {{ t(transferForm.date().errors()[0].message!) }}
+        </p>
       }
     </div>
     <div class="pb-4">
-      <label for="description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{
-        t('transactions.descriptionLabel') }}</label>
-      <app-description-autocomplete [formField]="transferForm.description" type="Transfer"
-        [submitting]="transferForm().submitting()" />
-      @if (transferForm.description().touched() && transferForm.description().errors().length &&
-      transferForm.description().errors()[0].message) {
-      <p class="mt-2 text-sm text-red-600 dark:text-red-500">{{ t(transferForm.description().errors()[0].message!) }}
-      </p>
+      <label
+        for="description"
+        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+        >{{ t('transactions.descriptionLabel') }}</label
+      >
+      <app-description-autocomplete
+        [formField]="transferForm.description"
+        type="Transfer"
+        [submitting]="transferForm().submitting()"
+      />
+      @if (
+        transferForm.description().touched() &&
+        transferForm.description().errors().length &&
+        transferForm.description().errors()[0].message
+      ) {
+        <p class="mt-2 text-sm text-red-600 dark:text-red-500">
+          {{ t(transferForm.description().errors()[0].message!) }}
+        </p>
       }
     </div>
     <div class="pb-4">
       <label for="amount" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{
-        t('transactions.amountLabel') }}</label>
-      <input type="number" id="amount" [formField]="transferForm.amount" autocomplete="given-name"
+        t('transactions.amountLabel')
+      }}</label>
+      <input
+        type="number"
+        id="amount"
+        [formField]="transferForm.amount"
+        autocomplete="given-name"
         placeholder="{{ t('transactions.amountPlaceholder') }}"
         class="bg-gray-50 border text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
         [class.border-red-500]="transferForm.amount().invalid() && transferForm.amount().touched()"
-        [class.border-gray-300]="!transferForm.amount().invalid() || !transferForm.amount().touched()"
-        [class.dark:border-red-500]="transferForm.amount().invalid() && transferForm.amount().touched()"
-        [class.dark:border-gray-600]="!transferForm.amount().invalid() || !transferForm.amount().touched()">
-      @if (transferForm.amount().touched() && transferForm.amount().errors().length &&
-      transferForm.amount().errors()[0].message) {
-      <p class="mt-2 text-sm text-red-600 dark:text-red-500">{{ t(transferForm.amount().errors()[0].message!) }}</p>
+        [class.border-gray-300]="
+          !transferForm.amount().invalid() || !transferForm.amount().touched()
+        "
+        [class.dark:border-red-500]="
+          transferForm.amount().invalid() && transferForm.amount().touched()
+        "
+        [class.dark:border-gray-600]="
+          !transferForm.amount().invalid() || !transferForm.amount().touched()
+        "
+      />
+      @if (
+        transferForm.amount().touched() &&
+        transferForm.amount().errors().length &&
+        transferForm.amount().errors()[0].message
+      ) {
+        <p class="mt-2 text-sm text-red-600 dark:text-red-500">
+          {{ t(transferForm.amount().errors()[0].message!) }}
+        </p>
       }
     </div>
     <div class="pb-4">
-      <label for="fromAccount" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{
-        t('transactions.fromAccountLabel') }}</label>
-      <select id="fromAccount" [formField]="transferForm.fromAccountId"
-        class="bg-gray-50 border text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-        [class.border-red-500]="transferForm.fromAccountId().invalid() && transferForm.fromAccountId().touched()"
-        [class.border-gray-300]="!transferForm.fromAccountId().invalid() || !transferForm.fromAccountId().touched()"
-        [class.dark:border-red-500]="transferForm.fromAccountId().invalid() && transferForm.fromAccountId().touched()"
-        [class.dark:border-gray-600]="!transferForm.fromAccountId().invalid() || !transferForm.fromAccountId().touched()">
-        <option value="">{{ t('transactions.accountPlaceholder') }}</option>
-        @for (account of this.fromAccounts(); track account.id) {
-        <option [value]="account.id">{{ account.name }}</option>
-        }
-      </select>
-      @if (transferForm.fromAccountId().touched() && transferForm.fromAccountId().errors().length &&
-      transferForm.fromAccountId().errors()[0].message) {
-      <p class="mt-2 text-sm text-red-600 dark:text-red-500">{{ t(transferForm.fromAccountId().errors()[0].message!) }}
-      </p>
+      <label
+        for="fromAccount"
+        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+        >{{ t('transactions.fromAccountLabel') }}</label
+      >
+      <app-searchable-select
+        controlId="fromAccount"
+        [formField]="transferForm.fromAccountId"
+        [options]="fromAccountOptions()"
+        placeholderKey="transactions.accountPlaceholder"
+      />
+      @if (
+        transferForm.fromAccountId().touched() &&
+        transferForm.fromAccountId().errors().length &&
+        transferForm.fromAccountId().errors()[0].message
+      ) {
+        <p class="mt-2 text-sm text-red-600 dark:text-red-500">
+          {{ t(transferForm.fromAccountId().errors()[0].message!) }}
+        </p>
       }
     </div>
     <div class="pb-4">
       <label for="toAccount" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">{{
-        t('transactions.toAccountLabel') }}</label>
-      <select id="toAccount" [formField]="transferForm.toAccountId"
-        class="bg-gray-50 border text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-        [class.border-red-500]="transferForm.toAccountId().invalid() && transferForm.toAccountId().touched()"
-        [class.border-gray-300]="!transferForm.toAccountId().invalid() || !transferForm.toAccountId().touched()"
-        [class.dark:border-red-500]="transferForm.toAccountId().invalid() && transferForm.toAccountId().touched()"
-        [class.dark:border-gray-600]="!transferForm.toAccountId().invalid() || !transferForm.toAccountId().touched()">
-        <option value="">{{ t('transactions.accountPlaceholder') }}</option>
-        @for (account of this.toAccounts(); track account.id) {
-        <option [value]="account.id">{{ account.name }}</option>
-        }
-      </select>
-      @if (transferForm.toAccountId().touched() && transferForm.toAccountId().errors().length &&
-      transferForm.toAccountId().errors()[0].message) {
-      <p class="mt-2 text-sm text-red-600 dark:text-red-500">{{ t(transferForm.toAccountId().errors()[0].message!) }}
-      </p>
+        t('transactions.toAccountLabel')
+      }}</label>
+      <app-searchable-select
+        controlId="toAccount"
+        [formField]="transferForm.toAccountId"
+        [options]="toAccountOptions()"
+        placeholderKey="transactions.accountPlaceholder"
+      />
+      @if (
+        transferForm.toAccountId().touched() &&
+        transferForm.toAccountId().errors().length &&
+        transferForm.toAccountId().errors()[0].message
+      ) {
+        <p class="mt-2 text-sm text-red-600 dark:text-red-500">
+          {{ t(transferForm.toAccountId().errors()[0].message!) }}
+        </p>
       }
     </div>
     @if (errorMessage()) {
-    <p class="mt-2 text-sm text-red-600 dark:text-red-500">{{ t(errorMessage()) }}</p>
+      <p class="mt-2 text-sm text-red-600 dark:text-red-500">{{ t(errorMessage()) }}</p>
     }
   </form>
   <div dialog-footer>
-    <button type="submit" form="transfer-form"
-      class="inline-flex w-55 items-center justify-center gap-2 text-white cursor-pointer bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
-      <app-icon name="circle-plus" class="w-6 h-6">
-      </app-icon>
+    <button
+      type="submit"
+      form="transfer-form"
+      class="inline-flex w-55 items-center justify-center gap-2 text-white cursor-pointer bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800"
+    >
+      <app-icon name="circle-plus" class="w-6 h-6"> </app-icon>
       @if (this.data?.fromTransaction?.id) {
-      {{ t('transactions.updateTransfer') }}
+        {{ t('transactions.updateTransfer') }}
       } @else {
-      {{ t('transactions.addTransfer') }}
+        {{ t('transactions.addTransfer') }}
       }
       @if (transferForm().submitting()) {
-      ...
+        ...
       }
     </button>
   </div>

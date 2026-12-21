@@ -1,0 +1,107 @@
+<div class="relative" cdkOverlayOrigin #triggerOrigin="cdkOverlayOrigin">
+  <button
+    #triggerButton
+    type="button"
+    [id]="controlId()"
+    [disabled]="isDisabled()"
+    (click)="toggle()"
+    (keydown)="onTriggerKeydown($event)"
+    (blur)="onTriggerBlur()"
+    [attr.aria-label]="ariaLabel()"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="listboxId()"
+    [class]="triggerClasses()"
+  >
+    <span class="truncate" [class.text-gray-500]="!selectedLabel()">{{ selectedLabel() }}</span>
+    <app-icon
+      name="chevron-right"
+      class="h-4 w-4 shrink-0 transition-transform"
+      [class.rotate-90]="isOpen()"
+    />
+  </button>
+</div>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="triggerOrigin"
+  [cdkConnectedOverlayOpen]="isOpen()"
+  [cdkConnectedOverlayMinWidth]="triggerWidth()"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayViewportMargin]="8"
+  [cdkConnectedOverlayPositions]="overlayPositions"
+  (attach)="onOverlayAttach()"
+  (overlayOutsideClick)="onOverlayOutsideClick($event)"
+>
+  <div
+    class="w-max min-w-full max-w-[min(28rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-600 dark:bg-gray-700"
+  >
+    <div class="border-b border-gray-200 p-2 dark:border-gray-600">
+      <input
+        type="text"
+        role="combobox"
+        autocomplete="off"
+        [id]="searchInputId()"
+        [value]="query()"
+        (input)="onSearchInput($event)"
+        (keydown)="onSearchKeydown($event)"
+        [attr.aria-label]="searchLabel()"
+        [attr.placeholder]="searchPlaceholder()"
+        aria-autocomplete="list"
+        [attr.aria-expanded]="true"
+        [attr.aria-controls]="listboxId()"
+        [attr.aria-activedescendant]="activeDescendantId()"
+        class="block w-full rounded-md border-0 bg-transparent px-2 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none dark:text-white"
+      />
+    </div>
+
+    <ul
+      [id]="listboxId()"
+      role="listbox"
+      [attr.aria-label]="searchLabel()"
+      class="max-h-60 overflow-y-auto py-1"
+    >
+      @for (section of visibleSections(); track $index) {
+        @if (section.label && !section.hideLabel) {
+          <li
+            role="presentation"
+            class="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+          >
+            {{ section.label }}
+          </li>
+        }
+        @for (option of section.options; track option.value) {
+          <li
+            [id]="optionId(option.index)"
+            role="option"
+            [attr.aria-selected]="option.value === value()"
+            (mousedown)="onOptionMouseDown($event)"
+            (click)="onOptionClick(option)"
+            (mouseenter)="onOptionMouseEnter(option.index)"
+            [style.padding-left.px]="optionPaddingLeft(option.depth)"
+            class="flex cursor-pointer items-center justify-between gap-2 py-2 pr-3 text-sm text-gray-900 dark:text-white"
+            [class.bg-primary-100]="option.index === activeIndex()"
+            [class.dark:bg-gray-600]="option.index === activeIndex()"
+            [class.uppercase]="option.uppercase"
+            [class.font-semibold]="option.uppercase"
+            [class.tracking-wide]="option.uppercase"
+            [class.font-medium]="!option.uppercase && option.value === value()"
+          >
+            <span class="min-w-0 flex-1 break-words">{{ option.label }}</span>
+            @if (option.value === value()) {
+              <app-icon
+                name="check"
+                class="h-4 w-4 shrink-0 text-primary-600 dark:text-primary-400"
+              />
+            }
+          </li>
+        }
+      }
+      @if (noResults()) {
+        <li role="presentation" class="px-3 py-2 text-sm text-gray-500 dark:text-gray-400">
+          {{ noResultsLabel() }}
+        </li>
+      }
+    </ul>
+  </div>
+</ng-template>

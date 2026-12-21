@@ -15,16 +15,14 @@
     >
       {{ t('categories.reassign.target') }}
     </label>
-    <select
-      id="reassign-target"
-      (change)="onChange($event)"
-      class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-    >
-      <option value="">{{ t('categories.reassign.placeholder') }}</option>
-      @for (target of targets(); track target.id) {
-        <option [value]="target.id">{{ target.name }}</option>
-      }
-    </select>
+    <app-searchable-select
+      controlId="reassign-target"
+      [value]="selected()"
+      (selectionChange)="onChange($event)"
+      [options]="targetOptions()"
+      placeholderKey="categories.reassign.placeholder"
+      sortMode="preserve"
+    />
   </div>
 
   <div dialog-footer class="flex justify-end gap-2">

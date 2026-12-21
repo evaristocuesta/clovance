@@ -11,12 +11,14 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Account } from '@features/accounts/models/account.model';
 import { Currency } from '@features/accounts/models/currency.model';
 import { Icon } from '@shared/ui/icon/icon';
+import { SearchableSelect } from '@shared/ui/searchable-select/searchable-select';
+import type { SearchableSelectOption } from '@shared/ui/searchable-select/searchable-select';
 import { SummaryPeriod } from '../models/summary-period.model';
 import { CURRENCY_STORAGE_KEY, getCurrencySymbol } from '@shared/utils/currency-utils';
 
 @Component({
   selector: 'app-period-navigator',
-  imports: [TranslocoDirective, Icon],
+  imports: [TranslocoDirective, Icon, SearchableSelect],
   templateUrl: './period-navigator.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './period-navigator.css',
@@ -54,6 +56,17 @@ export class PeriodNavigator {
 
   protected readonly currencySymbol = (code: string): string =>
     getCurrencySymbol(code, this.currencyOptions());
+
+  protected readonly currencySelectOptions = computed<SearchableSelectOption[]>(() =>
+    this.currencies().map((code) => ({
+      value: code,
+      label: `${code} (${this.currencySymbol(code)})`,
+    })),
+  );
+
+  protected readonly accountSelectOptions = computed<SearchableSelectOption[]>(() =>
+    this.activeAccounts().map((account) => ({ value: account.id, label: account.name })),
+  );
 
   protected readonly periodLabel = computed(() => {
     const date = new Date(this.year(), this.month() - 1, 1);

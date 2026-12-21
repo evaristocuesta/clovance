@@ -13,6 +13,8 @@ import { firstValueFrom } from 'rxjs';
 import { Dialog } from '@shared/ui/dialog/dialog';
 import { Icon } from '@shared/ui/icon/icon';
 import { ToastService } from '@shared/ui/toast/toast.service';
+import { SearchableSelect } from '@shared/ui/searchable-select/searchable-select';
+import type { SearchableSelectOption } from '@shared/ui/searchable-select/searchable-select';
 import { Category, CategoryType } from '../models/category.model';
 import { CategoryService } from '../services/category.service';
 
@@ -31,7 +33,7 @@ interface CategoryFormValue {
 
 @Component({
   selector: 'app-category-form',
-  imports: [TranslocoDirective, FormField, FormRoot, Icon, Dialog],
+  imports: [TranslocoDirective, FormField, FormRoot, Icon, Dialog, SearchableSelect],
   templateUrl: './category-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -53,6 +55,10 @@ export class CategoryForm implements OnInit {
   data = inject<CategoryFormData | undefined>(DIALOG_DATA);
 
   readonly palette = Category.PALETTE;
+  readonly typeOptions: readonly SearchableSelectOption[] = [
+    { value: 'Expense', labelKey: 'categories.sections.expense' },
+    { value: 'Income', labelKey: 'categories.sections.income' },
+  ];
   readonly isEditing = computed(() => !!this.data?.category);
   readonly titleKey = computed(() =>
     this.isEditing() ? 'categories.form.editTitle' : 'categories.form.createTitle',
@@ -74,6 +80,10 @@ export class CategoryForm implements OnInit {
         (left, right) => left.sortOrder - right.sortOrder || left.name.localeCompare(right.name),
       );
   });
+
+  readonly parentSelectOptions = computed<SearchableSelectOption[]>(() =>
+    this.parentOptions().map((parent) => ({ value: parent.id, label: parent.name })),
+  );
 
   readonly categoryForm = form(
     this.category,

@@ -19,7 +19,7 @@ public class DescriptionSuggestionsQueryHandlerTests
     public async Task HandleAsync_WhenSuggestionsExist_ReturnsMappedSuggestions()
     {
         _descriptionSearch
-            .FindSuggestionsAsync("merc", TransactionType.Expense, 8, Arg.Any<CancellationToken>())
+            .FindSuggestionsAsync("merc", TransactionType.Expense, false, 8, Arg.Any<CancellationToken>())
             .Returns(new List<DescriptionSuggestionRow>
             {
                 new()
@@ -54,6 +54,7 @@ public class DescriptionSuggestionsQueryHandlerTests
         await _descriptionSearch.Received(1).FindSuggestionsAsync(
             "merc",
             TransactionType.Expense,
+            false,
             8,
             Arg.Any<CancellationToken>());
     }
@@ -65,6 +66,7 @@ public class DescriptionSuggestionsQueryHandlerTests
             .FindSuggestionsAsync(
                 Arg.Any<string>(),
                 Arg.Any<TransactionType?>(),
+                Arg.Any<bool>(),
                 Arg.Any<int>(),
                 Arg.Any<CancellationToken>())
             .Returns(Array.Empty<DescriptionSuggestionRow>());

@@ -56,14 +56,11 @@
           }}
         </p>
       } @else {
-        <select
-          id="category-type"
+        <app-searchable-select
+          controlId="category-type"
           [formField]="categoryForm.type"
-          class="bg-gray-50 border text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-        >
-          <option value="Expense">{{ t('categories.sections.expense') }}</option>
-          <option value="Income">{{ t('categories.sections.income') }}</option>
-        </select>
+          [options]="typeOptions"
+        />
       }
     </div>
 
@@ -74,16 +71,13 @@
       >
         {{ t('categories.form.parent') }}
       </label>
-      <select
-        id="category-parent"
+      <app-searchable-select
+        controlId="category-parent"
         [formField]="categoryForm.parentId"
-        class="bg-gray-50 border text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-      >
-        <option value="">{{ t('categories.form.noParent') }}</option>
-        @for (parent of parentOptions(); track parent.id) {
-          <option [value]="parent.id">{{ parent.name }}</option>
-        }
-      </select>
+        [options]="parentSelectOptions()"
+        placeholderKey="categories.form.noParent"
+        sortMode="preserve"
+      />
     </div>
 
     <div>

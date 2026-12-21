@@ -37,16 +37,22 @@ describe('PeriodNavigator', () => {
   });
 
   it('clears a selected account when it is no longer available', async () => {
-    // The currency select is only rendered when there is more than one currency,
-    // so with a single currency the account select is the only/last one.
-    const selects = fixture.nativeElement.querySelectorAll(
-      'select',
-    ) as NodeListOf<HTMLSelectElement>;
-    const accountSelect = selects[selects.length - 1];
-    accountSelect.value = 'asset-account';
-    accountSelect.dispatchEvent(new Event('change'));
+    const accountTrigger = fixture.nativeElement.querySelector(
+      '#summary-account',
+    ) as HTMLButtonElement;
+    accountTrigger.click();
     fixture.detectChanges();
     await fixture.whenStable();
+
+    const options = Array.from(
+      document.querySelectorAll('#summary-account-listbox [role="option"]'),
+    ) as HTMLElement[];
+    const assetOption = options.find((option) => option.textContent?.trim() === 'Asset account');
+    assetOption?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(latestPeriod?.accountId).toBe('asset-account');
 
     fixture.componentRef.setInput('accounts', [
       {
@@ -62,5 +68,6 @@ describe('PeriodNavigator', () => {
     await fixture.whenStable();
 
     expect(latestPeriod?.accountId).toBeNull();
+    fixture.destroy();
   });
 });

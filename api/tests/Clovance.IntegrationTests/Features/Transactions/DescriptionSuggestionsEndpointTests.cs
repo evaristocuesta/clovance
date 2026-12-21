@@ -111,6 +111,40 @@ public class DescriptionSuggestionsEndpointTests : TransactionIntegrationTestBas
     }
 
     [Fact]
+    public async Task GetSuggestions_WithIncludeAllTypes_ReturnsDescriptionsFromEveryTransactionType()
+    {
+        AuthenticateAsAdminUser();
+        var marker = Guid.CreateVersion7().ToString("N");
+        var account = await CreateAccountAsync(
+            $"Asset-{marker}",
+            AccountType.Checking,
+            "EUR",
+            openingBalance: 500m,
+            openingDate: new DateOnly(2026, 1, 1),
+            openingDescription: $"Opening-{marker}");
+        var savings = await CreateSecondAssetAccountAsync();
+        var loan = await CreateLiabilityAccountAsync();
+        var expenseDescription = $"Expense-{marker}";
+        var transferDescription = $"Transfer-{marker}";
+        var loanDescription = $"Loan-{marker}";
+
+        await CreateTransactionAsync(
+            account.Id, -50m, TransactionType.Expense, expenseDescription, new DateOnly(2026, 2, 1));
+        await CreateTransferAsync(
+            account.Id, savings.Id, 100m, transferDescription, new DateOnly(2026, 2, 2));
+        await CreateLoanPaymentAsync(
+            account.Id, loan.Id, 200m, 100m, loanDescription, new DateOnly(2026, 2, 3));
+
+        var suggestions = await GetSuggestionsAsync(marker, includeAllTypes: true);
+
+        Assert.Equal(4, suggestions.Count);
+        Assert.Contains(suggestions, suggestion => suggestion.Description == $"Opening-{marker}");
+        Assert.Contains(suggestions, suggestion => suggestion.Description == expenseDescription);
+        Assert.Contains(suggestions, suggestion => suggestion.Description == transferDescription);
+        Assert.Contains(suggestions, suggestion => suggestion.Description == loanDescription);
+    }
+
+    [Fact]
     public async Task GetSuggestions_WhenTypeIsTransferOrLoanPayment_ReturnsThatTypeOnly()
     {
         AuthenticateAsRegularUser();
@@ -245,6 +279,7 @@ public class DescriptionSuggestionsEndpointTests : TransactionIntegrationTestBas
     [InlineData("query=merc&limit=0")]
     [InlineData("query=merc&limit=21")]
     [InlineData("query=merc&type=NotAType")]
+    [InlineData("query=merc&type=Expense&includeAllTypes=true")]
     public async Task GetSuggestions_ReturnsBadRequest_ForInvalidParameters(string queryString)
     {
         AuthenticateAsRegularUser();
@@ -271,13 +306,19 @@ public class DescriptionSuggestionsEndpointTests : TransactionIntegrationTestBas
     private async Task<List<DescriptionSuggestionDto>> GetSuggestionsAsync(
         string query,
         TransactionType? type = null,
-        int? limit = null)
+        int? limit = null,
+        bool? includeAllTypes = null)
     {
         var url = $"/api/transactions/description-suggestions?query={Uri.EscapeDataString(query)}";
 
         if (type.HasValue)
         {
             url += $"&type={type.Value}";
+        }
+
+        if (includeAllTypes.HasValue)
+        {
+            url += $"&includeAllTypes={includeAllTypes.Value}";
         }
 
         if (limit.HasValue)

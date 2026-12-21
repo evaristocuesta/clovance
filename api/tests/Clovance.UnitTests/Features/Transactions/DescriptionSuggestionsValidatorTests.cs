@@ -61,4 +61,23 @@ public class DescriptionSuggestionsValidatorTests
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, error => error.ErrorCode == ErrorCodes.Transactions.TypeInvalid);
     }
+
+    [Fact]
+    public void Validate_WhenIncludeAllTypesAndTypeAreBothSet_ReturnsTypeError()
+    {
+        var result = _validator.Validate(
+            new DescriptionSuggestionsQuery("merc", TransactionType.Expense, 8, IncludeAllTypes: true));
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error => error.ErrorCode == ErrorCodes.Transactions.TypeInvalid);
+    }
+
+    [Fact]
+    public void Validate_WhenIncludeAllTypesIsSetWithoutType_ReturnsValid()
+    {
+        var result = _validator.Validate(
+            new DescriptionSuggestionsQuery("merc", null, 8, IncludeAllTypes: true));
+
+        Assert.True(result.IsValid);
+    }
 }

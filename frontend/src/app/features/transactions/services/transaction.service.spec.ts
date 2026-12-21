@@ -65,7 +65,21 @@ describe('TransactionService', () => {
     );
 
     expect(request.request.params.has('type')).toBe(false);
+    expect(request.request.params.has('includeAllTypes')).toBe(false);
     expect(request.request.params.get('limit')).toBe('8');
+
+    request.flush([]);
+  });
+
+  it('requests every transaction type when includeAllTypes is enabled', () => {
+    service.getDescriptionSuggestions('merc', null, 8, true).subscribe();
+
+    const request = httpTesting.expectOne(
+      (candidate) => candidate.url === '/api/transactions/description-suggestions',
+    );
+
+    expect(request.request.params.has('type')).toBe(false);
+    expect(request.request.params.get('includeAllTypes')).toBe('true');
 
     request.flush([]);
   });

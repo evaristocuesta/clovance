@@ -12,18 +12,14 @@
           </div>
           <div class="flex flex-wrap items-center justify-end gap-2">
             @if (showCurrencySelector()) {
-              <select
+              <app-searchable-select
+                controlId="accounts-currency"
                 [value]="selectedCurrency()"
-                (change)="onCurrencyChange($any($event.target).value)"
-                [attr.aria-label]="t('accounts.currency')"
-                class="block rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-              >
-                @for (option of availableCurrencies(); track option) {
-                  <option [value]="option" [selected]="option === selectedCurrency()">
-                    {{ option }} ({{ currencySymbol(option) }})
-                  </option>
-                }
-              </select>
+                (selectionChange)="onCurrencyChange($event)"
+                [options]="currencyOptions()"
+                [ariaLabel]="t('accounts.currency')"
+                size="sm"
+              />
             }
             <button
               type="button"

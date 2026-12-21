@@ -596,5 +596,10 @@
     "toAccountRequired": "To account is required",
     "toAccountNotSameAsFromAccount": "To account cannot be the same as From account",
     "serverError": "An error occurred while processing the transaction. Please try again later."
+  },
+  "searchableSelect": {
+    "searchPlaceholder": "Search...",
+    "searchLabel": "Search options",
+    "noResults": "No results found"
   }
 }

@@ -28,6 +28,7 @@ public sealed class PostgresTransactionDescriptionSearch(ClovanceDbContext dbCon
     public async Task<IReadOnlyList<DescriptionSuggestionRow>> FindSuggestionsAsync(
         string searchText,
         TransactionType? type,
+        bool includeAllTypes,
         int limit,
         CancellationToken cancellationToken)
     {
@@ -44,10 +45,12 @@ public sealed class PostgresTransactionDescriptionSearch(ClovanceDbContext dbCon
         {
             await using var command = connection.CreateCommand();
 
-            // Without an explicit type the endpoint keeps its original scope: income and
-            // expense history only. An explicit type can also search transfer or loan
-            // payment descriptions, which belong to a paired leg each. Opening balances
-            // are always excluded: their description is personal and not reused.
+            // Without an explicit type or includeAllTypes the endpoint keeps its original
+            // scope: income and expense history only. An explicit type can also search
+            // transfer or loan payment descriptions, which belong to a paired leg each.
+            // includeAllTypes lifts the type restriction entirely for the list filter.
+            // Opening balances are excluded otherwise: their description is personal and
+            // not reused by the transaction forms.
             command.CommandText = """
                 WITH matches AS (
                     SELECT
@@ -65,10 +68,15 @@ public sealed class PostgresTransactionDescriptionSearch(ClovanceDbContext dbCon
                         ) AS latest_category_id
                     FROM transactions
                     WHERE lower(public.f_unaccent(description)) ILIKE lower(public.f_unaccent(@pattern)) ESCAPE '!'
-                      AND type <> 'OpeningBalance'
                       AND (
-                          (@type IS NULL AND type IN ('Income', 'Expense'))
-                          OR type = @type
+                          @include_all_types = true
+                          OR (
+                              type <> 'OpeningBalance'
+                              AND (
+                                  (@type IS NULL AND type IN ('Income', 'Expense'))
+                                  OR type = @type
+                              )
+                          )
                       )
                 )
                 SELECT
@@ -96,6 +104,10 @@ public sealed class PostgresTransactionDescriptionSearch(ClovanceDbContext dbCon
             command.Parameters.Add(new NpgsqlParameter("type", NpgsqlDbType.Text)
             {
                 Value = type is null ? DBNull.Value : type.Value.ToString()
+            });
+            command.Parameters.Add(new NpgsqlParameter("include_all_types", NpgsqlDbType.Boolean)
+            {
+                Value = includeAllTypes
             });
             command.Parameters.Add(new NpgsqlParameter("limit", limit));
 

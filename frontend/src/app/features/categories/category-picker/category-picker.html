@@ -1,23 +1,13 @@
-<select
-  [id]="id()"
+<app-searchable-select
+  [controlId]="controlId()"
+  [value]="value()"
+  (valueChange)="onValueChange($event)"
+  (selectionChange)="onSelectionChange($event)"
+  [groups]="selectGroups()"
+  [placeholderKey]="placeholderKey()"
+  sortMode="preserve"
   [disabled]="disabled()"
-  (change)="onChange($event)"
-  (blur)="onBlur()"
-  class="bg-gray-50 border text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 disabled:cursor-not-allowed disabled:opacity-60"
-  [class.border-red-500]="invalid() && touched()"
-  [class.border-gray-300]="!invalid() || !touched()"
-  [class.dark:border-red-500]="invalid() && touched()"
-  [class.dark:border-gray-600]="!invalid() || !touched()"
->
-  <option value="" [selected]="!value()">{{ placeholderKey() | transloco }}</option>
-  @for (group of groups(); track group.root.id) {
-    <optgroup [label]="group.root.name">
-      <option [value]="group.root.id" [selected]="value() === group.root.id">
-        {{ group.root.name }}
-      </option>
-      @for (child of group.children; track child.id) {
-        <option [value]="child.id" [selected]="value() === child.id">{{ child.name }}</option>
-      }
-    </optgroup>
-  }
-</select>
+  [invalid]="invalid()"
+  [touched]="touched()"
+  (touch)="onTouch()"
+/>

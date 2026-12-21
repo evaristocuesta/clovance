@@ -1,7 +1,7 @@
 <div class="relative" *transloco="let t" (focusout)="onFocusOut($event)">
   <input
     type="text"
-    id="description"
+    [id]="inputId()"
     [value]="value()"
     (input)="onInput($event)"
     (keydown)="onKeydown($event)"
@@ -11,27 +11,21 @@
     aria-autocomplete="list"
     aria-haspopup="listbox"
     [attr.aria-expanded]="isOpen()"
-    [attr.aria-controls]="optionsId"
-    [attr.aria-activedescendant]="
-      isOpen() && activeIndex() >= 0 ? 'description-suggestion-' + activeIndex() : null
-    "
-    placeholder="{{ t('transactions.descriptionPlaceholder') }}"
-    class="bg-gray-50 border text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 disabled:cursor-not-allowed disabled:opacity-60"
-    [class.border-red-500]="invalid() && touched()"
-    [class.border-gray-300]="!invalid() || !touched()"
-    [class.dark:border-red-500]="invalid() && touched()"
-    [class.dark:border-gray-600]="!invalid() || !touched()"
+    [attr.aria-controls]="optionsId()"
+    [attr.aria-activedescendant]="isOpen() && activeIndex() >= 0 ? optionId(activeIndex()) : null"
+    [placeholder]="t(placeholderKey())"
+    [class]="inputClasses()"
   />
   @if (isOpen()) {
     <ul
-      [id]="optionsId"
+      [id]="optionsId()"
       role="listbox"
       [attr.aria-label]="t('transactions.descriptionSuggestions')"
       class="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-600 dark:bg-gray-700"
     >
       @for (option of highlighted(); track option.suggestion.description) {
         <li
-          [id]="'description-suggestion-' + $index"
+          [id]="optionId($index)"
           role="option"
           [attr.aria-selected]="$index === activeIndex()"
           (mousedown)="onOptionMouseDown($event)"

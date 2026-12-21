@@ -23,5 +23,10 @@ public sealed class DescriptionSuggestionsValidator : AbstractValidator<Descript
             .IsInEnum()
             .When(x => x.Type.HasValue)
             .WithErrorCode(ErrorCodes.Transactions.TypeInvalid);
+
+        RuleFor(x => x.Type)
+            .Null()
+            .When(x => x.IncludeAllTypes)
+            .WithErrorCode(ErrorCodes.Transactions.TypeInvalid);
     }
 }
