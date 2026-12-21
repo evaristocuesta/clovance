@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { SearchableSelect } from '@shared/ui/searchable-select/searchable-select';
 import { Category } from '../models/category.model';
 
 interface CategoryGroup {
@@ -10,7 +10,7 @@ interface CategoryGroup {
 
 @Component({
   selector: 'app-category-picker',
-  imports: [TranslocoPipe],
+  imports: [SearchableSelect],
   templateUrl: './category-picker.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -20,7 +20,7 @@ export class CategoryPicker implements FormValueControl<string> {
   /** Restricts the options to the categories of a transaction type. */
   readonly type = input<string | null>(null);
   readonly categories = input<Category[]>([]);
-  readonly id = input('category');
+  readonly controlId = input('category');
   readonly placeholderKey = input('transactions.uncategorized');
   readonly disabled = input(false);
 
@@ -48,14 +48,36 @@ export class CategoryPicker implements FormValueControl<string> {
     }));
   });
 
-  protected onChange(event: Event): void {
-    const select = event.target as HTMLSelectElement;
-    this.value.set(select.value);
-    this.selectionChange.emit(select.value);
-    this.touch.emit();
+  readonly selectGroups = computed(() =>
+    this.groups().map((group) => ({
+      label: group.root.name,
+      hideLabel: true,
+      options: [
+        {
+          value: group.root.id,
+          label: group.root.name,
+          depth: 0,
+          uppercase: true,
+        },
+        ...group.children.map((child) => ({
+          value: child.id,
+          label: child.name,
+          depth: 1,
+          uppercase: false,
+        })),
+      ],
+    })),
+  );
+
+  protected onValueChange(value: string): void {
+    this.value.set(value);
   }
 
-  protected onBlur(): void {
+  protected onSelectionChange(value: string): void {
+    this.selectionChange.emit(value);
+  }
+
+  protected onTouch(): void {
     this.touch.emit();
   }
 }

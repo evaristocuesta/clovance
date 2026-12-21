@@ -13,6 +13,7 @@ public interface ITransactionDescriptionSearch
     Task<IReadOnlyList<DescriptionSuggestionRow>> FindSuggestionsAsync(
         string searchText,
         TransactionType? type,
+        bool includeAllTypes,
         int limit,
         CancellationToken cancellationToken);
 }

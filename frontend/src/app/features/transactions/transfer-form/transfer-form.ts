@@ -17,6 +17,8 @@ import { firstValueFrom, forkJoin } from 'rxjs';
 import { toDateOnlyString } from '@shared/utils/date-utils';
 import { Dialog } from '@shared/ui/dialog/dialog';
 import { DescriptionAutocomplete } from '../description-autocomplete/description-autocomplete';
+import { SearchableSelect } from '@shared/ui/searchable-select/searchable-select';
+import type { SearchableSelectOption } from '@shared/ui/searchable-select/searchable-select';
 
 export interface TransferFormData {
   toTransaction?: Transaction;
@@ -26,7 +28,15 @@ export interface TransferFormData {
 
 @Component({
   selector: 'app-transfer-form',
-  imports: [TranslocoDirective, FormField, FormRoot, Icon, Dialog, DescriptionAutocomplete],
+  imports: [
+    TranslocoDirective,
+    FormField,
+    FormRoot,
+    Icon,
+    Dialog,
+    DescriptionAutocomplete,
+    SearchableSelect,
+  ],
   templateUrl: './transfer-form.html',
   styleUrl: './transfer-form.css',
 })
@@ -49,6 +59,14 @@ export class TransferForm implements OnInit {
           (Account.canBeUsedForTransfer(a) && !a.isDeleted) ||
           (a.id === this.data?.toTransaction?.accountId && a.isDeleted),
       ) ?? [],
+  );
+
+  readonly fromAccountOptions = computed<SearchableSelectOption[]>(() =>
+    this.fromAccounts().map((account) => ({ value: account.id, label: account.name })),
+  );
+
+  readonly toAccountOptions = computed<SearchableSelectOption[]>(() =>
+    this.toAccounts().map((account) => ({ value: account.id, label: account.name })),
   );
 
   transfer = signal<Transfer>({

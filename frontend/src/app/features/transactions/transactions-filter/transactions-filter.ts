@@ -9,6 +9,12 @@ import { catchError, of } from 'rxjs';
 import { Category } from '@features/categories/models/category.model';
 import { CategoryService } from '@features/categories/services/category.service';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { DescriptionAutocomplete } from '../description-autocomplete/description-autocomplete';
+import { SearchableSelect } from '@shared/ui/searchable-select/searchable-select';
+import type {
+  SearchableSelectGroup,
+  SearchableSelectOption,
+} from '@shared/ui/searchable-select/searchable-select';
 
 interface TransactionFiltersFormValue {
   dateFrom: string;
@@ -26,7 +32,14 @@ interface CategoryFilterGroup {
 
 @Component({
   selector: 'app-transactions-filter',
-  imports: [TranslocoDirective, FormField, FormRoot, Icon],
+  imports: [
+    TranslocoDirective,
+    FormField,
+    FormRoot,
+    Icon,
+    DescriptionAutocomplete,
+    SearchableSelect,
+  ],
   templateUrl: './transactions-filter.html',
   styleUrl: './transactions-filter.css',
 })
@@ -44,19 +57,40 @@ export class TransactionsFilter implements OnInit {
   protected readonly categoryGroups = computed<CategoryFilterGroup[]>(() => {
     const roots = this.categories()
       .filter((category) => category.parentId === null)
-      .sort(
-        (left, right) => left.sortOrder - right.sortOrder || left.name.localeCompare(right.name),
-      );
+      .sort(compareFilterCategories);
 
     return roots.map((root) => ({
       root,
       children: this.categories()
         .filter((category) => category.parentId === root.id)
-        .sort(
-          (left, right) => left.sortOrder - right.sortOrder || left.name.localeCompare(right.name),
-        ),
+        .sort(compareFilterCategories),
     }));
   });
+
+  protected readonly accountOptions = computed<SearchableSelectOption[]>(() =>
+    this.accounts().map((account) => ({ value: account.id, label: account.name })),
+  );
+
+  protected readonly categorySelectGroups = computed<SearchableSelectGroup[]>(() =>
+    this.categoryGroups().map((group) => ({
+      label: group.root.name,
+      hideLabel: true,
+      options: [
+        {
+          value: group.root.id,
+          label: group.root.name,
+          depth: 0,
+          uppercase: true,
+        },
+        ...group.children.map((child) => ({
+          value: child.id,
+          label: child.name,
+          depth: 1,
+          uppercase: false,
+        })),
+      ],
+    })),
+  );
 
   private readonly filterState = signal<TransactionFiltersFormValue>({
     dateFrom: '',
@@ -175,4 +209,14 @@ export class TransactionsFilter implements OnInit {
       includeSubcategories: false,
     });
   }
+}
+
+function compareFilterCategories(left: Category, right: Category): number {
+  const typeOrder = { Expense: 0, Income: 1 } as const;
+
+  return (
+    typeOrder[left.type] - typeOrder[right.type] ||
+    left.sortOrder - right.sortOrder ||
+    left.name.localeCompare(right.name)
+  );
 }

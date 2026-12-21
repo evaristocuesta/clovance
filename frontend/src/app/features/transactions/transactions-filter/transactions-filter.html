@@ -36,18 +36,13 @@
       >
         {{ t('transactions.filters.account') }}
       </label>
-      <select
-        id="transaction-account"
+      <app-searchable-select
+        controlId="transaction-account"
         [formField]="filterForm.accountId"
-        class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-      >
-        <option value="">{{ t('transactions.filters.allAccounts') }}</option>
-        @for (account of accounts(); track account.id) {
-          <option [value]="account.id" [selected]="account.id === filterForm.accountId().value()">
-            {{ account.name }}
-          </option>
-        }
-      </select>
+        [options]="accountOptions()"
+        placeholderKey="transactions.filters.allAccounts"
+        size="sm"
+      />
     </div>
 
     <div>
@@ -57,12 +52,12 @@
       >
         {{ t('transactions.filters.description') }}
       </label>
-      <input
-        id="transaction-description"
-        type="text"
+      <app-description-autocomplete
+        inputId="transaction-description"
         [formField]="filterForm.description"
-        [placeholder]="t('transactions.filters.descriptionPlaceholder')"
-        class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+        placeholderKey="transactions.filters.descriptionPlaceholder"
+        [searchAllTypes]="true"
+        size="sm"
       />
     </div>
 
@@ -73,21 +68,14 @@
       >
         {{ t('transactions.filters.category') }}
       </label>
-      <select
-        id="transaction-category"
+      <app-searchable-select
+        controlId="transaction-category"
         [formField]="filterForm.categoryId"
-        class="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-      >
-        <option value="">{{ t('transactions.filters.allCategories') }}</option>
-        @for (group of categoryGroups(); track group.root.id) {
-          <optgroup [label]="group.root.name">
-            <option [value]="group.root.id">{{ group.root.name }}</option>
-            @for (child of group.children; track child.id) {
-              <option [value]="child.id">{{ child.name }}</option>
-            }
-          </optgroup>
-        }
-      </select>
+        [groups]="categorySelectGroups()"
+        placeholderKey="transactions.filters.allCategories"
+        sortMode="preserve"
+        size="sm"
+      />
     </div>
 
     <div class="flex items-end">

@@ -13,6 +13,7 @@ public sealed class DescriptionSuggestionsQueryHandler(ITransactionDescriptionSe
         var rows = await descriptionSearch.FindSuggestionsAsync(
             request.Query.Trim(),
             request.Type,
+            request.IncludeAllTypes,
             request.Limit,
             cancellationToken);
 

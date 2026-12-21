@@ -42,8 +42,13 @@ interface HighlightedSuggestion {
 export class DescriptionAutocomplete implements FormValueControl<string> {
   /** Bound to the form field with `[formField]`; the only required part of the contract. */
   readonly value = model.required<string>();
+  readonly inputId = input('description');
+  readonly placeholderKey = input('transactions.descriptionPlaceholder');
+  readonly size = input<'md' | 'sm'>('md');
   /** Current transaction type, so income and expense histories stay separate. */
   readonly type = input<Transaction['type'] | null>(null);
+  /** Searches descriptions across every transaction type, for the list filter. */
+  readonly searchAllTypes = input(false);
   /** Disables the control while the form is being submitted. */
   readonly submitting = input(false);
 
@@ -63,15 +68,38 @@ export class DescriptionAutocomplete implements FormValueControl<string> {
   protected readonly isOpen = signal(false);
   protected readonly activeIndex = signal(-1);
   protected readonly isDisabled = computed(() => this.disabled() || this.submitting());
-  protected readonly optionsId = 'description-suggestions';
+  protected readonly optionsId = computed(() => `${this.inputId()}-suggestions`);
   protected readonly highlighted = computed<HighlightedSuggestion[]>(() =>
     this.suggestions().map((suggestion) => ({
       suggestion,
       ...this.splitMatch(suggestion.description),
     })),
   );
+  protected readonly inputClasses = computed(() => {
+    const border =
+      this.invalid() && this.touched()
+        ? 'border-red-500 dark:border-red-500'
+        : 'border-gray-300 dark:border-gray-600';
+    const sizing =
+      this.size() === 'sm'
+        ? 'bg-white px-3 py-2 text-sm dark:bg-gray-700'
+        : 'bg-gray-50 p-2.5 dark:bg-gray-700';
+
+    return [
+      'block w-full rounded-lg border text-gray-900 placeholder:text-gray-400',
+      'focus:border-primary-600 focus:ring-primary-600 dark:text-white',
+      'dark:focus:border-primary-500 dark:focus:ring-primary-500',
+      'disabled:cursor-not-allowed disabled:opacity-60',
+      sizing,
+      border,
+    ].join(' ');
+  });
 
   private readonly searchType = computed<DescriptionSuggestionType | null>(() => {
+    if (this.searchAllTypes()) {
+      return null;
+    }
+
     const type = this.type();
     return type === 'Income' || type === 'Expense' || type === 'Transfer' || type === 'LoanPayment'
       ? type
@@ -188,9 +216,10 @@ export class DescriptionAutocomplete implements FormValueControl<string> {
 
     // Opening balances get no suggestions: their description is personal and is not part
     // of the reusable history. Transfer and loan payment forms do have their own history.
+    // The list filter opts into searching every type.
     if (
       query.length < MINIMUM_QUERY_LENGTH ||
-      type === null ||
+      (!this.searchAllTypes() && type === null) ||
       this.selectedDescription === rawQuery
     ) {
       this.close();
@@ -200,23 +229,25 @@ export class DescriptionAutocomplete implements FormValueControl<string> {
     const sequence = ++this.requestSequence;
 
     this.debounceTimer = setTimeout(() => {
-      this.transactionService.getDescriptionSuggestions(query, type).subscribe({
-        next: (suggestions) => {
-          // A slower response must not overwrite the results of a newer query.
-          if (sequence !== this.requestSequence) {
-            return;
-          }
+      this.transactionService
+        .getDescriptionSuggestions(query, type, 8, this.searchAllTypes())
+        .subscribe({
+          next: (suggestions) => {
+            // A slower response must not overwrite the results of a newer query.
+            if (sequence !== this.requestSequence) {
+              return;
+            }
 
-          this.suggestions.set(suggestions);
-          this.activeIndex.set(suggestions.length > 0 ? 0 : -1);
-          this.isOpen.set(suggestions.length > 0);
-        },
-        error: () => {
-          if (sequence === this.requestSequence) {
-            this.close();
-          }
-        },
-      });
+            this.suggestions.set(suggestions);
+            this.activeIndex.set(suggestions.length > 0 ? 0 : -1);
+            this.isOpen.set(suggestions.length > 0);
+          },
+          error: () => {
+            if (sequence === this.requestSequence) {
+              this.close();
+            }
+          },
+        });
     }, SEARCH_DEBOUNCE_MS);
   }
 
@@ -234,6 +265,10 @@ export class DescriptionAutocomplete implements FormValueControl<string> {
       clearTimeout(this.debounceTimer);
       this.debounceTimer = undefined;
     }
+  }
+
+  protected optionId(index: number): string {
+    return `${this.inputId()}-suggestion-${index}`;
   }
 
   private splitMatch(description: string): { before: string; match: string; after: string } {

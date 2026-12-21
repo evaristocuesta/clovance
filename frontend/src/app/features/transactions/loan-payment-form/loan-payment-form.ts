@@ -21,6 +21,8 @@ import { DescriptionAutocomplete } from '../description-autocomplete/description
 import { CategoryPicker } from '@features/categories/category-picker/category-picker';
 import { CategoryService } from '@features/categories/services/category.service';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { SearchableSelect } from '@shared/ui/searchable-select/searchable-select';
+import type { SearchableSelectOption } from '@shared/ui/searchable-select/searchable-select';
 
 export interface LoanPaymentFormData {
   toTransaction?: Transaction;
@@ -38,6 +40,7 @@ export interface LoanPaymentFormData {
     Dialog,
     DescriptionAutocomplete,
     CategoryPicker,
+    SearchableSelect,
   ],
   templateUrl: './loan-payment-form.html',
   styleUrl: './loan-payment-form.css',
@@ -74,6 +77,14 @@ export class LoanPaymentForm implements OnInit {
           (Account.canBeUsedForToLoanPayment(a) && !a.isDeleted) ||
           (a.id === this.loanPaymentLegs()?.toTransaction.accountId && a.isDeleted),
       ) ?? [],
+  );
+
+  readonly fromAccountOptions = computed<SearchableSelectOption[]>(() =>
+    this.fromAccounts().map((account) => ({ value: account.id, label: account.name })),
+  );
+
+  readonly toAccountOptions = computed<SearchableSelectOption[]>(() =>
+    this.toAccounts().map((account) => ({ value: account.id, label: account.name })),
   );
 
   loanPayment = signal<LoanPayment & { categoryId: string }>({

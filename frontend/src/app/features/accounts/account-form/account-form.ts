@@ -2,7 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Account } from '../models/account.model';
 import { form, FormField, FormRoot, maxLength, minLength, required } from '@angular/forms/signals';
-import { firstValueFrom, map } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AccountService } from '../services/account.service';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -13,16 +13,17 @@ import { Currency } from '../models/currency.model';
 import { AccountOpeningBalance } from '../models/accountOpeningBalance';
 import { toDateOnlyString } from '@shared/utils/date-utils';
 import { Dialog } from '@shared/ui/dialog/dialog';
+import { SearchableSelect } from '@shared/ui/searchable-select/searchable-select';
+import type { SearchableSelectOption } from '@shared/ui/searchable-select/searchable-select';
 
 @Component({
   selector: 'app-account-form',
-  imports: [TranslocoDirective, FormField, FormRoot, Icon, Dialog],
+  imports: [TranslocoDirective, FormField, FormRoot, Icon, Dialog, SearchableSelect],
   templateUrl: './account-form.html',
   styleUrl: './account-form.css',
 })
 export class AccountForm implements OnInit {
   errorMessage = signal('');
-  private readonly priorityCurrencyCodes = ['EUR', 'USD', 'JPY', 'GBP'];
 
   private readonly accountService = inject(AccountService);
   private readonly translocoService = inject(TranslocoService);
@@ -49,9 +50,19 @@ export class AccountForm implements OnInit {
     'Investment',
   ];
 
-  readonly currencies = toSignal(
-    this.accountService.getCurrencies().pipe(map((currencies) => this.sortCurrencies(currencies))),
-    { initialValue: [] as Currency[] },
+  readonly accountTypeOptions: readonly SearchableSelectOption[] = this.accountTypes.map(
+    (type) => ({ value: type, labelKey: `accounts.types.${type}` }),
+  );
+
+  readonly currencies = toSignal(this.accountService.getCurrencies(), {
+    initialValue: [] as Currency[],
+  });
+
+  readonly currencyOptions = computed<SearchableSelectOption[]>(() =>
+    this.currencies().map((currency) => ({
+      value: currency.code,
+      label: `${currency.code} - ${currency.name} (${currency.symbol})`,
+    })),
   );
 
   dialogRef = inject<DialogRef>(DialogRef);
@@ -72,29 +83,6 @@ export class AccountForm implements OnInit {
 
   close() {
     this.dialogRef.close();
-  }
-
-  private sortCurrencies(currencies: Currency[]): Currency[] {
-    return [...currencies].sort((first, second) => {
-      const firstCode = first.code.toUpperCase();
-      const secondCode = second.code.toUpperCase();
-      const firstPriority = this.priorityCurrencyCodes.indexOf(firstCode);
-      const secondPriority = this.priorityCurrencyCodes.indexOf(secondCode);
-
-      if (firstPriority !== -1 && secondPriority !== -1) {
-        return firstPriority - secondPriority;
-      }
-
-      if (firstPriority !== -1) {
-        return -1;
-      }
-
-      if (secondPriority !== -1) {
-        return 1;
-      }
-
-      return first.code.localeCompare(second.code, undefined, { sensitivity: 'base' });
-    });
   }
 
   accountForm = form(

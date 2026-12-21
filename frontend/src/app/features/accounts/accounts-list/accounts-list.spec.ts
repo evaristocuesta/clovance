@@ -1,9 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 
 import { Account } from '../models/account.model';
 import { AccountTotals } from '../models/account-totals.model';
 import { AccountService } from '../services/account.service';
+import { SearchableSelect } from '@shared/ui/searchable-select/searchable-select';
 import { AccountsList } from './accounts-list';
 
 const accounts: Account[] = [
@@ -102,7 +104,7 @@ describe('AccountsList', () => {
     expect(text).toContain('€1,500.00');
     expect(text).toContain('Total liabilities');
     expect(text).toContain('€100,000.00');
-    expect(fixture.nativeElement.querySelector('select')).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-searchable-select')).toBeNull();
   });
 
   it('shows a currency selector when accounts use more than one currency and reloads totals', async () => {
@@ -111,14 +113,25 @@ describe('AccountsList', () => {
     mixedFixture.detectChanges();
     await mixedFixture.whenStable();
 
-    const select = mixedFixture.nativeElement.querySelector('select') as HTMLSelectElement | null;
+    const selector = mixedFixture.debugElement.query(By.directive(SearchableSelect))
+      .componentInstance as SearchableSelect;
 
-    expect(select).not.toBeNull();
-    expect(Array.from(select!.options).map((option) => option.value)).toEqual(['EUR', 'USD']);
+    expect(selector).not.toBeNull();
+    expect(selector.options().map((option) => option.value)).toEqual(['EUR', 'USD']);
     expect(getAccountTotals).toHaveBeenCalledWith('EUR');
 
-    select!.value = 'USD';
-    select!.dispatchEvent(new Event('change'));
+    const trigger = mixedFixture.nativeElement.querySelector(
+      '#accounts-currency',
+    ) as HTMLButtonElement;
+    trigger.click();
+    mixedFixture.detectChanges();
+    await mixedFixture.whenStable();
+
+    const options = Array.from(
+      document.querySelectorAll('#accounts-currency-listbox [role="option"]'),
+    ) as HTMLElement[];
+    const usd = options.find((option) => option.textContent?.includes('USD'));
+    usd?.click();
     mixedFixture.detectChanges();
     await mixedFixture.whenStable();
 

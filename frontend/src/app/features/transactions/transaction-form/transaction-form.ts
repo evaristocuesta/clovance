@@ -1,6 +1,8 @@
 import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { Transaction } from '../models/transaction.model';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { SearchableSelect } from '@shared/ui/searchable-select/searchable-select';
+import type { SearchableSelectOption } from '@shared/ui/searchable-select/searchable-select';
 import {
   SaveTransactionDto,
   TransactionService,
@@ -36,6 +38,7 @@ export interface TransactionFormData {
     Dialog,
     DescriptionAutocomplete,
     CategoryPicker,
+    SearchableSelect,
   ],
   templateUrl: './transaction-form.html',
   styleUrl: './transaction-form.css',
@@ -72,6 +75,19 @@ export class TransactionForm implements OnInit {
             (Account.canBeUsedForIncomeOrExpense(a) && !a.isDeleted) ||
             (a.id === this.transaction().accountId && a.isDeleted),
         ) ?? []),
+  );
+
+  readonly typeOptions = computed<SearchableSelectOption[]>(() =>
+    this.data?.transaction?.type === 'OpeningBalance'
+      ? [{ value: 'OpeningBalance', labelKey: 'transactions.titleOpeningBalance' }]
+      : [
+          { value: 'Income', labelKey: 'transactions.titleIncome' },
+          { value: 'Expense', labelKey: 'transactions.titleExpense' },
+        ],
+  );
+
+  readonly accountOptions = computed<SearchableSelectOption[]>(() =>
+    this.accounts().map((account) => ({ value: account.id, label: account.name })),
   );
 
   private readonly transactionService = inject(TransactionService);

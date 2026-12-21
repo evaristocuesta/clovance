@@ -3,6 +3,8 @@ import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Dialog } from '@shared/ui/dialog/dialog';
 import { Icon } from '@shared/ui/icon/icon';
+import { SearchableSelect } from '@shared/ui/searchable-select/searchable-select';
+import type { SearchableSelectOption } from '@shared/ui/searchable-select/searchable-select';
 import { Category } from '../models/category.model';
 
 export interface CategoryReassignDialogData {
@@ -12,7 +14,7 @@ export interface CategoryReassignDialogData {
 
 @Component({
   selector: 'app-category-reassign-dialog',
-  imports: [TranslocoDirective, Dialog, Icon],
+  imports: [TranslocoDirective, Dialog, Icon, SearchableSelect],
   templateUrl: './category-reassign-dialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -35,8 +37,16 @@ export class CategoryReassignDialog {
       ),
   );
 
-  protected onChange(event: Event): void {
-    this.selected.set((event.target as HTMLSelectElement).value);
+  readonly targetOptions = computed<SearchableSelectOption[]>(() =>
+    this.targets().map((target) => ({
+      value: target.id,
+      label: target.name,
+      depth: target.parentId ? 1 : 0,
+    })),
+  );
+
+  protected onChange(value: string): void {
+    this.selected.set(value);
   }
 
   protected confirm(): void {

@@ -5,7 +5,8 @@ namespace Clovance.ApiService.Features.Transactions.DescriptionSuggestions;
 public sealed record DescriptionSuggestionsQuery(
     string Query,
     TransactionType? Type,
-    int Limit = 8);
+    int Limit = 8,
+    bool IncludeAllTypes = false);
 
 public sealed record DescriptionSuggestionDto(
     string Description,
