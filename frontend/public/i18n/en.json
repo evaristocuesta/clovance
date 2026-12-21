@@ -212,7 +212,8 @@
     "sidebar": {
       "transactions": "Transactions",
       "summary": "Summary",
-      "accounts": "Accounts"
+      "accounts": "Accounts",
+      "recurring": "Recurring"
     },
     "userMenu": {
       "accountSettings": "Account settings",
@@ -601,5 +602,124 @@
     "searchPlaceholder": "Search...",
     "searchLabel": "Search options",
     "noResults": "No results found"
+  },
+  "recurringTransactions": {
+    "title": "Recurring transactions",
+    "add": "Add recurring",
+    "loading": "Loading recurring transactions...",
+    "emptyTitle": "No recurring transactions yet",
+    "emptyMessage": "Create a recurring transaction to record it automatically when its date arrives.",
+    "saved": "Recurring transaction saved",
+    "pausedMessage": "Recurring transaction paused",
+    "resumedMessage": "Recurring transaction resumed",
+    "deletedMessage": "Recurring transaction deleted",
+    "unknownAccount": "Unknown account",
+    "unknownCategory": "Unavailable category",
+    "noAccount": "No account",
+    "transferBetween": "{{from}} → {{to}}",
+    "nextDate": "Next: {{date}}",
+    "lastGenerated": "Last generated: {{date}}",
+    "noNextDate": "No more occurrences",
+    "actions": {
+      "edit": "Edit",
+      "pause": "Pause",
+      "resume": "Resume",
+      "delete": "Delete"
+    },
+    "status": {
+      "Active": "Active",
+      "Paused": "Paused",
+      "NeedsAttention": "Needs attention",
+      "Completed": "Completed"
+    },
+    "types": {
+      "Income": "Income",
+      "Expense": "Expense",
+      "Transfer": "Transfer",
+      "LoanPayment": "Loan payment"
+    },
+    "frequencies": {
+      "daily": "Every day",
+      "everyDays": "Every {{count}} days",
+      "weekly": "Every week",
+      "everyWeeks": "Every {{count}} weeks",
+      "monthly": "Every month",
+      "everyMonths": "Every {{count}} months",
+      "yearly": "Every year",
+      "everyYears": "Every {{count}} years",
+      "dailyLabel": "Daily",
+      "weeklyLabel": "Weekly",
+      "monthlyLabel": "Monthly",
+      "yearlyLabel": "Yearly"
+    },
+    "confirmDelete": {
+      "title": "Delete recurring transaction",
+      "message": "Are you sure you want to delete the recurring transaction \"{{description}}\"? Transactions already created will be kept.",
+      "confirm": "Delete"
+    },
+    "form": {
+      "createTitle": "New recurring transaction",
+      "editTitle": "Edit recurring transaction",
+      "typeLabel": "Type",
+      "typePlaceholder": "Select a type",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Enter a description",
+      "amountLabel": "Amount",
+      "amountPlaceholder": "Enter the amount",
+      "principalAmountLabel": "Principal amount",
+      "principalAmountPlaceholder": "Enter the principal amount",
+      "accountLabel": "Account",
+      "accountPlaceholder": "Select an account",
+      "fromAccountLabel": "From account",
+      "toAccountLabel": "To account",
+      "categoryLabel": "Category",
+      "frequencyLabel": "Frequency",
+      "frequencyPlaceholder": "Select a frequency",
+      "intervalLabel": "Every N",
+      "startDateLabel": "Start date",
+      "endDateLabel": "End date (optional)",
+      "submitCreate": "Add recurring",
+      "submitUpdate": "Save changes",
+      "serverError": "An error occurred while processing the recurring transaction. Please try again later.",
+      "validation": {
+        "typeRequired": "Type is required",
+        "descriptionRequired": "Description is required",
+        "descriptionMaxLength": "Description must not exceed 250 characters",
+        "amountRequired": "Amount is required",
+        "amountGreaterThanZero": "Amount must be greater than zero",
+        "principalAmountRequired": "Principal amount is required",
+        "principalAmountGreaterThanZero": "Principal amount must be greater than zero",
+        "principalAmountTooLarge": "Principal amount cannot be greater than the amount",
+        "accountRequired": "Account is required",
+        "fromAccountRequired": "From account is required",
+        "toAccountRequired": "To account is required",
+        "toAccountNotSameAsFromAccount": "To account cannot be the same as From account",
+        "frequencyRequired": "Frequency is required",
+        "intervalRequired": "Interval is required",
+        "intervalMinimum": "Interval must be at least 1",
+        "startDateRequired": "Start date is required",
+        "endDateBeforeStart": "End date cannot be earlier than start date"
+      }
+    },
+    "not_found": "Recurring transaction not found.",
+    "completed_cannot_be_changed": "Completed recurring transactions cannot be paused or resumed.",
+    "type": {
+      "invalid": "This transaction type cannot be recurring."
+    },
+    "frequency": {
+      "invalid": "Select a valid frequency."
+    },
+    "interval": {
+      "invalid": "Interval must be at least 1."
+    },
+    "start_date": {
+      "required": "Start date is required."
+    },
+    "end_date": {
+      "before_start": "End date cannot be earlier than start date."
+    },
+    "id": {
+      "required": "Recurring transaction id is required."
+    }
   }
 }

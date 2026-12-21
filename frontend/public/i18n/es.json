@@ -212,7 +212,8 @@
     "sidebar": {
       "transactions": "Transacciones",
       "summary": "Resumen",
-      "accounts": "Cuentas"
+      "accounts": "Cuentas",
+      "recurring": "Recurrentes"
     },
     "userMenu": {
       "accountSettings": "Configuración cuenta",
@@ -601,5 +602,124 @@
     "searchPlaceholder": "Buscar...",
     "searchLabel": "Buscar opciones",
     "noResults": "Sin resultados"
+  },
+  "recurringTransactions": {
+    "title": "Movimientos recurrentes",
+    "add": "Añadir recurrente",
+    "loading": "Cargando movimientos recurrentes...",
+    "emptyTitle": "Aún no hay movimientos recurrentes",
+    "emptyMessage": "Crea un movimiento recurrente para registrarlo automáticamente cuando llegue su fecha.",
+    "saved": "Movimiento recurrente guardado",
+    "pausedMessage": "Movimiento recurrente pausado",
+    "resumedMessage": "Movimiento recurrente reanudado",
+    "deletedMessage": "Movimiento recurrente eliminado",
+    "unknownAccount": "Cuenta desconocida",
+    "unknownCategory": "Categoría no disponible",
+    "noAccount": "Sin cuenta",
+    "transferBetween": "{{from}} → {{to}}",
+    "nextDate": "Próxima: {{date}}",
+    "lastGenerated": "Última generación: {{date}}",
+    "noNextDate": "No quedan más ocurrencias",
+    "actions": {
+      "edit": "Editar",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "delete": "Eliminar"
+    },
+    "status": {
+      "Active": "Activo",
+      "Paused": "Pausado",
+      "NeedsAttention": "Requiere atención",
+      "Completed": "Completado"
+    },
+    "types": {
+      "Income": "Ingreso",
+      "Expense": "Gasto",
+      "Transfer": "Transferencia",
+      "LoanPayment": "Pago de préstamo"
+    },
+    "frequencies": {
+      "daily": "Cada día",
+      "everyDays": "Cada {{count}} días",
+      "weekly": "Cada semana",
+      "everyWeeks": "Cada {{count}} semanas",
+      "monthly": "Cada mes",
+      "everyMonths": "Cada {{count}} meses",
+      "yearly": "Cada año",
+      "everyYears": "Cada {{count}} años",
+      "dailyLabel": "Diaria",
+      "weeklyLabel": "Semanal",
+      "monthlyLabel": "Mensual",
+      "yearlyLabel": "Anual"
+    },
+    "confirmDelete": {
+      "title": "Eliminar movimiento recurrente",
+      "message": "¿Seguro que quieres eliminar el movimiento recurrente \"{{description}}\"? Las transacciones ya creadas se conservarán.",
+      "confirm": "Eliminar"
+    },
+    "form": {
+      "createTitle": "Nuevo movimiento recurrente",
+      "editTitle": "Editar movimiento recurrente",
+      "typeLabel": "Tipo",
+      "typePlaceholder": "Selecciona un tipo",
+      "descriptionLabel": "Descripción",
+      "descriptionPlaceholder": "Introduce una descripción",
+      "amountLabel": "Importe",
+      "amountPlaceholder": "Introduce el importe",
+      "principalAmountLabel": "Cantidad amortizada",
+      "principalAmountPlaceholder": "Introduce la cantidad amortizada",
+      "accountLabel": "Cuenta",
+      "accountPlaceholder": "Selecciona una cuenta",
+      "fromAccountLabel": "Cuenta origen",
+      "toAccountLabel": "Cuenta destino",
+      "categoryLabel": "Categoría",
+      "frequencyLabel": "Frecuencia",
+      "frequencyPlaceholder": "Selecciona una frecuencia",
+      "intervalLabel": "Cada N",
+      "startDateLabel": "Fecha de inicio",
+      "endDateLabel": "Fecha fin (opcional)",
+      "submitCreate": "Añadir recurrente",
+      "submitUpdate": "Guardar cambios",
+      "serverError": "Ha ocurrido un error al procesar el movimiento recurrente. Inténtalo de nuevo más tarde.",
+      "validation": {
+        "typeRequired": "El tipo es obligatorio",
+        "descriptionRequired": "La descripción es obligatoria",
+        "descriptionMaxLength": "La descripción no puede superar los 250 caracteres",
+        "amountRequired": "El importe es obligatorio",
+        "amountGreaterThanZero": "El importe debe ser mayor que cero",
+        "principalAmountRequired": "La cantidad amortizada es obligatoria",
+        "principalAmountGreaterThanZero": "La cantidad amortizada debe ser mayor que cero",
+        "principalAmountTooLarge": "La cantidad amortizada no puede ser mayor que el importe",
+        "accountRequired": "La cuenta es obligatoria",
+        "fromAccountRequired": "La cuenta origen es obligatoria",
+        "toAccountRequired": "La cuenta destino es obligatoria",
+        "toAccountNotSameAsFromAccount": "La cuenta destino no puede ser la misma que la cuenta origen",
+        "frequencyRequired": "La frecuencia es obligatoria",
+        "intervalRequired": "El intervalo es obligatorio",
+        "intervalMinimum": "El intervalo debe ser al menos 1",
+        "startDateRequired": "La fecha de inicio es obligatoria",
+        "endDateBeforeStart": "La fecha fin no puede ser anterior a la fecha de inicio"
+      }
+    },
+    "not_found": "El movimiento recurrente no existe.",
+    "completed_cannot_be_changed": "Los movimientos recurrentes completados no se pueden pausar ni reanudar.",
+    "type": {
+      "invalid": "Este tipo de transacción no puede ser recurrente."
+    },
+    "frequency": {
+      "invalid": "Selecciona una frecuencia válida."
+    },
+    "interval": {
+      "invalid": "El intervalo debe ser al menos 1."
+    },
+    "start_date": {
+      "required": "La fecha de inicio es obligatoria."
+    },
+    "end_date": {
+      "before_start": "La fecha fin no puede ser anterior a la fecha de inicio."
+    },
+    "id": {
+      "required": "El identificador del movimiento recurrente es obligatorio."
+    }
   }
 }

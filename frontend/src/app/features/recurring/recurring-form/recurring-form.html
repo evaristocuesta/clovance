@@ -1,0 +1,346 @@
+<app-dialog
+  [title]="
+    t(
+      this.data?.recurring
+        ? 'recurringTransactions.form.editTitle'
+        : 'recurringTransactions.form.createTitle'
+    )
+  "
+  *transloco="let t"
+>
+  <form
+    dialog-body
+    id="recurring-form"
+    [formRoot]="recurringForm"
+    class="space-y-4 md:space-y-6"
+    novalidate
+  >
+    <div>
+      <label for="type" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+        {{ t('recurringTransactions.form.typeLabel') }}
+      </label>
+      <app-searchable-select
+        controlId="type"
+        [formField]="recurringForm.type"
+        [options]="typeOptions"
+      />
+    </div>
+
+    <div>
+      <label for="description" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+        {{ t('recurringTransactions.form.descriptionLabel') }}
+      </label>
+      <app-description-autocomplete
+        inputId="description"
+        [formField]="recurringForm.description"
+        [type]="selectedType()"
+        [submitting]="recurringForm().submitting()"
+        placeholderKey="transactions.descriptionPlaceholder"
+      />
+      @if (
+        recurringForm.description().touched() &&
+        recurringForm.description().errors().length &&
+        recurringForm.description().errors()[0].message
+      ) {
+        <p class="mt-2 text-sm text-red-600 dark:text-red-500">
+          {{ t(recurringForm.description().errors()[0].message!) }}
+        </p>
+      }
+    </div>
+
+    <div>
+      <label for="amount" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+        {{ t('recurringTransactions.form.amountLabel') }}
+      </label>
+      <input
+        type="number"
+        id="amount"
+        [formField]="recurringForm.amount"
+        placeholder="{{ t('recurringTransactions.form.amountPlaceholder') }}"
+        class="bg-gray-50 border text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+        [class.border-red-500]="
+          recurringForm.amount().invalid() && recurringForm.amount().touched()
+        "
+        [class.border-gray-300]="
+          !recurringForm.amount().invalid() || !recurringForm.amount().touched()
+        "
+        [class.dark:border-red-500]="
+          recurringForm.amount().invalid() && recurringForm.amount().touched()
+        "
+        [class.dark:border-gray-600]="
+          !recurringForm.amount().invalid() || !recurringForm.amount().touched()
+        "
+      />
+      @if (
+        recurringForm.amount().touched() &&
+        recurringForm.amount().errors().length &&
+        recurringForm.amount().errors()[0].message
+      ) {
+        <p class="mt-2 text-sm text-red-600 dark:text-red-500">
+          {{ t(recurringForm.amount().errors()[0].message!) }}
+        </p>
+      }
+    </div>
+
+    @if (showPrincipalAmount()) {
+      <div>
+        <label
+          for="principalAmount"
+          class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+        >
+          {{ t('recurringTransactions.form.principalAmountLabel') }}
+        </label>
+        <input
+          type="number"
+          id="principalAmount"
+          [formField]="recurringForm.principalAmount"
+          placeholder="{{ t('recurringTransactions.form.principalAmountPlaceholder') }}"
+          class="bg-gray-50 border text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+          [class.border-red-500]="
+            recurringForm.principalAmount().invalid() && recurringForm.principalAmount().touched()
+          "
+          [class.border-gray-300]="
+            !recurringForm.principalAmount().invalid() || !recurringForm.principalAmount().touched()
+          "
+          [class.dark:border-red-500]="
+            recurringForm.principalAmount().invalid() && recurringForm.principalAmount().touched()
+          "
+          [class.dark:border-gray-600]="
+            !recurringForm.principalAmount().invalid() || !recurringForm.principalAmount().touched()
+          "
+        />
+        @if (
+          recurringForm.principalAmount().touched() &&
+          recurringForm.principalAmount().errors().length &&
+          recurringForm.principalAmount().errors()[0].message
+        ) {
+          <p class="mt-2 text-sm text-red-600 dark:text-red-500">
+            {{ t(recurringForm.principalAmount().errors()[0].message!) }}
+          </p>
+        }
+      </div>
+    }
+
+    @if (showSingleAccount()) {
+      <div>
+        <label for="account" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          {{ t('recurringTransactions.form.accountLabel') }}
+        </label>
+        <app-searchable-select
+          controlId="account"
+          [formField]="recurringForm.accountId"
+          [options]="accountOptions()"
+          placeholderKey="recurringTransactions.form.accountPlaceholder"
+        />
+        @if (
+          recurringForm.accountId().touched() &&
+          recurringForm.accountId().errors().length &&
+          recurringForm.accountId().errors()[0].message
+        ) {
+          <p class="mt-2 text-sm text-red-600 dark:text-red-500">
+            {{ t(recurringForm.accountId().errors()[0].message!) }}
+          </p>
+        }
+      </div>
+    }
+
+    @if (showPairedAccounts()) {
+      <div>
+        <label
+          for="fromAccount"
+          class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+        >
+          {{ t('recurringTransactions.form.fromAccountLabel') }}
+        </label>
+        <app-searchable-select
+          controlId="fromAccount"
+          [formField]="recurringForm.accountId"
+          [options]="accountOptions()"
+          placeholderKey="recurringTransactions.form.accountPlaceholder"
+        />
+        @if (
+          recurringForm.accountId().touched() &&
+          recurringForm.accountId().errors().length &&
+          recurringForm.accountId().errors()[0].message
+        ) {
+          <p class="mt-2 text-sm text-red-600 dark:text-red-500">
+            {{ t(recurringForm.accountId().errors()[0].message!) }}
+          </p>
+        }
+      </div>
+
+      <div>
+        <label for="toAccount" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          {{ t('recurringTransactions.form.toAccountLabel') }}
+        </label>
+        <app-searchable-select
+          controlId="toAccount"
+          [formField]="recurringForm.toAccountId"
+          [options]="toAccountOptions()"
+          placeholderKey="recurringTransactions.form.accountPlaceholder"
+        />
+        @if (
+          recurringForm.toAccountId().touched() &&
+          recurringForm.toAccountId().errors().length &&
+          recurringForm.toAccountId().errors()[0].message
+        ) {
+          <p class="mt-2 text-sm text-red-600 dark:text-red-500">
+            {{ t(recurringForm.toAccountId().errors()[0].message!) }}
+          </p>
+        }
+      </div>
+    }
+
+    @if (showCategory()) {
+      <div>
+        <label for="category" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          {{ t('recurringTransactions.form.categoryLabel') }}
+        </label>
+        <app-category-picker
+          controlId="category"
+          [formField]="recurringForm.categoryId"
+          [type]="categoryType()"
+          [categories]="categories()"
+          placeholderKey="transactions.uncategorized"
+        />
+      </div>
+    }
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="frequency" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          {{ t('recurringTransactions.form.frequencyLabel') }}
+        </label>
+        <app-searchable-select
+          controlId="frequency"
+          [formField]="recurringForm.frequency"
+          [options]="frequencyOptions"
+        />
+      </div>
+      <div>
+        <label for="interval" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          {{ t('recurringTransactions.form.intervalLabel') }}
+        </label>
+        <input
+          type="number"
+          id="interval"
+          [formField]="recurringForm.interval"
+          class="bg-gray-50 border text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+          [class.border-red-500]="
+            recurringForm.interval().invalid() && recurringForm.interval().touched()
+          "
+          [class.border-gray-300]="
+            !recurringForm.interval().invalid() || !recurringForm.interval().touched()
+          "
+          [class.dark:border-red-500]="
+            recurringForm.interval().invalid() && recurringForm.interval().touched()
+          "
+          [class.dark:border-gray-600]="
+            !recurringForm.interval().invalid() || !recurringForm.interval().touched()
+          "
+        />
+        @if (
+          recurringForm.interval().touched() &&
+          recurringForm.interval().errors().length &&
+          recurringForm.interval().errors()[0].message
+        ) {
+          <p class="mt-2 text-sm text-red-600 dark:text-red-500">
+            {{ t(recurringForm.interval().errors()[0].message!) }}
+          </p>
+        }
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="startDate" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          {{ t('recurringTransactions.form.startDateLabel') }}
+        </label>
+        <input
+          type="date"
+          id="startDate"
+          [formField]="recurringForm.startDate"
+          class="bg-gray-50 border text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+          [class.border-red-500]="
+            recurringForm.startDate().invalid() && recurringForm.startDate().touched()
+          "
+          [class.border-gray-300]="
+            !recurringForm.startDate().invalid() || !recurringForm.startDate().touched()
+          "
+          [class.dark:border-red-500]="
+            recurringForm.startDate().invalid() && recurringForm.startDate().touched()
+          "
+          [class.dark:border-gray-600]="
+            !recurringForm.startDate().invalid() || !recurringForm.startDate().touched()
+          "
+        />
+        @if (
+          recurringForm.startDate().touched() &&
+          recurringForm.startDate().errors().length &&
+          recurringForm.startDate().errors()[0].message
+        ) {
+          <p class="mt-2 text-sm text-red-600 dark:text-red-500">
+            {{ t(recurringForm.startDate().errors()[0].message!) }}
+          </p>
+        }
+      </div>
+      <div>
+        <label for="endDate" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+          {{ t('recurringTransactions.form.endDateLabel') }}
+        </label>
+        <input
+          type="date"
+          id="endDate"
+          [formField]="recurringForm.endDate"
+          class="bg-gray-50 border text-gray-900 rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+          [class.border-red-500]="
+            recurringForm.endDate().invalid() && recurringForm.endDate().touched()
+          "
+          [class.border-gray-300]="
+            !recurringForm.endDate().invalid() || !recurringForm.endDate().touched()
+          "
+          [class.dark:border-red-500]="
+            recurringForm.endDate().invalid() && recurringForm.endDate().touched()
+          "
+          [class.dark:border-gray-600]="
+            !recurringForm.endDate().invalid() || !recurringForm.endDate().touched()
+          "
+        />
+        @if (
+          recurringForm.endDate().touched() &&
+          recurringForm.endDate().errors().length &&
+          recurringForm.endDate().errors()[0].message
+        ) {
+          <p class="mt-2 text-sm text-red-600 dark:text-red-500">
+            {{ t(recurringForm.endDate().errors()[0].message!) }}
+          </p>
+        }
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="text-sm text-red-600 dark:text-red-500">{{ t(errorMessage()) }}</p>
+    }
+  </form>
+
+  <div dialog-footer>
+    <button
+      type="submit"
+      form="recurring-form"
+      class="inline-flex w-60 items-center justify-center gap-2 text-white cursor-pointer bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800 disabled:cursor-not-allowed disabled:opacity-60"
+      [disabled]="recurringForm().submitting()"
+    >
+      <app-icon [name]="this.data?.recurring ? 'edit' : 'circle-plus'" class="w-6 h-6" />
+      {{
+        t(
+          this.data?.recurring
+            ? 'recurringTransactions.form.submitUpdate'
+            : 'recurringTransactions.form.submitCreate'
+        )
+      }}
+      @if (recurringForm().submitting()) {
+        ...
+      }
+    </button>
+  </div>
+</app-dialog>

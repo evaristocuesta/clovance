@@ -28,12 +28,14 @@ public static class ApiEndpointRouteBuilderExtensions
 
         foreach (var featureGroup in featureGroups)
         {
+            var feature = featureGroup.Key!;
+            var featureName = ToKebabCase(feature);
             var groupPath = string.IsNullOrWhiteSpace(prefix)
-                ? $"/{featureGroup.Key!.ToLowerInvariant()}"
-                : $"/{prefix}/{featureGroup.Key!.ToLowerInvariant()}";
+                ? $"/{featureName}"
+                : $"/{prefix}/{featureName}";
 
             var routeGroup = app.MapGroup(groupPath)
-                .WithTags(featureGroup.Key);
+                .WithTags(feature);
 
             foreach (var item in featureGroup)
             {
@@ -60,5 +62,24 @@ public static class ApiEndpointRouteBuilderExtensions
         return featuresIndex >= 0 && featuresIndex < namespaceParts.Length - 1
             ? namespaceParts[featuresIndex + 1]
             : null;
+    }
+
+    private static string ToKebabCase(string value)
+    {
+        var builder = new System.Text.StringBuilder(value.Length + 4);
+
+        for (var index = 0; index < value.Length; index++)
+        {
+            var character = value[index];
+
+            if (char.IsUpper(character) && index > 0)
+            {
+                builder.Append('-');
+            }
+
+            builder.Append(char.ToLowerInvariant(character));
+        }
+
+        return builder.ToString();
     }
 }
