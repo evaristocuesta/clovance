@@ -85,10 +85,9 @@
   <!-- Sidebar -->
 
   <aside
-    class="fixed top-0 left-0 z-40 w-64 h-screen pt-14 transition-transform -translate-x-full bg-white border-r border-gray-200 md:translate-x-0 dark:bg-gray-800 dark:border-gray-700"
+    class="fixed top-14 bottom-0 left-0 z-40 flex w-64 flex-col overflow-y-auto border-r border-gray-200 bg-white px-3 py-5 transition-transform -translate-x-full md:translate-x-0 dark:border-gray-700 dark:bg-gray-800"
     aria-label="Sidenav" id="drawer-navigation">
-    <div class="flex h-full flex-col overflow-y-auto bg-white px-3 py-5 dark:bg-gray-800">
-      <ul class="space-y-2">
+    <ul class="shrink-0 space-y-2">
         <li>
           <button type="button" routerLink="/transactions" data-drawer-hide="drawer-navigation"
             class="flex items-center p-2 w-full cursor-pointer text-base font-medium text-gray-900 rounded-lg transition duration-75 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">
@@ -178,7 +177,6 @@
           </a>
         </div>
       </footer>
-    </div>
   </aside>
 
   <main class="p-4 md:ml-64 h-auto pt-20">
