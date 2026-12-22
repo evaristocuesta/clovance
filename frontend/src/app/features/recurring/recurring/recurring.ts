@@ -30,6 +30,13 @@ import { RecurringTransactionService } from '../services/recurring-transaction.s
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Recurring implements OnInit {
+  private static readonly DEFAULT_CATEGORY_COLOR = '#94A3B8';
+  private static readonly CATEGORIZABLE_TYPES: ReadonlySet<RecurringTransaction['type']> = new Set([
+    'Income',
+    'Expense',
+    'LoanPayment',
+  ]);
+
   private readonly recurringService = inject(RecurringTransactionService);
   private readonly accountService = inject(AccountService);
   private readonly categoryService = inject(CategoryService);
@@ -71,8 +78,8 @@ export class Recurring implements OnInit {
     () => new Map(this.accounts().map((account) => [account.id, account.name])),
   );
 
-  private readonly categoryNames = computed(
-    () => new Map(this.categories().map((category) => [category.id, category.name])),
+  private readonly categoriesById = computed(
+    () => new Map(this.categories().map((category) => [category.id, category])),
   );
 
   ngOnInit(): void {
@@ -87,6 +94,10 @@ export class Recurring implements OnInit {
     );
   }
 
+  protected canHaveCategory(rule: RecurringTransaction): boolean {
+    return Recurring.CATEGORIZABLE_TYPES.has(rule.type);
+  }
+
   protected categoryName(categoryId: string | null): string | null {
     if (!categoryId) {
       return null;
@@ -94,9 +105,31 @@ export class Recurring implements OnInit {
 
     this.language();
     return (
-      this.categoryNames().get(categoryId) ??
+      this.categoriesById().get(categoryId)?.name ??
       this.translocoService.translate('recurringTransactions.unknownCategory')
     );
+  }
+
+  protected categoryColor(categoryId: string | null): string {
+    const category = categoryId ? this.categoriesById().get(categoryId) : null;
+    const parent = category?.parentId ? this.categoriesById().get(category.parentId) : null;
+
+    return category?.color?.trim() || parent?.color?.trim() || Recurring.DEFAULT_CATEGORY_COLOR;
+  }
+
+  protected categoryTitle(categoryId: string | null): string | null {
+    const name = this.categoryName(categoryId);
+
+    if (!name) {
+      return null;
+    }
+
+    const category = categoryId ? this.categoriesById().get(categoryId) : null;
+    const parentName =
+      category?.parentName?.trim() ||
+      (category?.parentId ? this.categoriesById().get(category.parentId)?.name : null);
+
+    return parentName ? `${parentName} · ${name}` : name;
   }
 
   protected formattedAmount(rule: RecurringTransaction): string {
