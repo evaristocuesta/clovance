@@ -1,4 +1,5 @@
 FROM node:24 AS build
+ARG APP_VERSION=dev
 
 WORKDIR /app
 ENV CI=true
@@ -16,7 +17,8 @@ RUN pnpm install --frozen-lockfile --ignore-scripts \
 
 COPY . .
 
-RUN ./node_modules/.bin/ng build
+RUN printf '{"version":"%s"}\n' "${APP_VERSION#v}" > public/version.json \
+	&& ./node_modules/.bin/ng build
 
 # Runs as uid 101 (nginx) by default: pid, temp paths and cache live in /tmp and the
 # image's entrypoint needs no root privileges. The stock nginx:alpine image cannot be

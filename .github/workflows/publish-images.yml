@@ -26,10 +26,12 @@ jobs:
             dockerfile: ./api/src/Clovance.ApiService/Dockerfile
             context: .
             image_name: clovance-api
+            build_args: "APP_VERSION=${{ github.ref_name }}"
           - name: frontend
             dockerfile: ./frontend/Dockerfile
             context: ./frontend
             image_name: clovance-frontend
+            build_args: "APP_VERSION=${{ github.ref_name }}"
 
     steps:
       - name: Checkout repository
@@ -65,6 +67,7 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ matrix.build_args }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           platforms: linux/amd64,linux/arm64
