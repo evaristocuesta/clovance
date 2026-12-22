@@ -84,13 +84,25 @@ describe('Recurring', () => {
             getCategories: () =>
               of([
                 {
-                  id: 'rent',
-                  name: 'Rent',
+                  id: 'home',
+                  name: 'Home',
                   type: 'Expense',
                   parentId: null,
                   parentName: null,
-                  color: null,
+                  color: '#22C55E',
                   sortOrder: 0,
+                  isArchived: false,
+                  usageCount: 0,
+                  version: 1,
+                },
+                {
+                  id: 'rent',
+                  name: 'Rent',
+                  type: 'Expense',
+                  parentId: 'home',
+                  parentName: 'Home',
+                  color: null,
+                  sortOrder: 1,
                   isArchived: false,
                   usageCount: 0,
                   version: 1,
@@ -117,6 +129,69 @@ describe('Recurring', () => {
     expect(text).toContain('Every month');
     expect(text).toContain('Active');
     expect(text).toContain('€750.00');
+  });
+
+  it('renders the category as a colored badge with parent title like transaction cards', () => {
+    const badge = fixture.nativeElement.querySelector('article span[title]') as HTMLElement | null;
+    const dot = badge?.querySelector('span[style]') as HTMLElement | null;
+
+    expect(badge).not.toBeNull();
+    expect(badge?.textContent).toContain('Rent');
+    expect(badge?.getAttribute('title')).toBe('Home · Rent');
+    expect(badge?.className).toContain('rounded-full');
+    expect(badge?.className).toContain('bg-gray-50');
+    expect(dot?.style.backgroundColor).toBe('rgb(34, 197, 94)');
+  });
+
+  it('shows a neutral badge for an unavailable category', async () => {
+    getRecurringTransactions.mockReturnValue(of([{ ...activeRule, categoryId: 'missing' }]));
+    const unknownFixture = TestBed.createComponent(Recurring);
+    unknownFixture.detectChanges();
+    await unknownFixture.whenStable();
+
+    const badge = unknownFixture.nativeElement.querySelector(
+      'article span[title]',
+    ) as HTMLElement | null;
+    const dot = badge?.querySelector('span[style]') as HTMLElement | null;
+
+    expect(badge?.textContent).toContain('Unavailable category');
+    expect(badge?.getAttribute('title')).toBe('Unavailable category');
+    expect(dot?.style.backgroundColor).toBe('rgb(148, 163, 184)');
+    unknownFixture.destroy();
+  });
+
+  it('shows the dashed uncategorized badge when a categorizable rule has no category', async () => {
+    getRecurringTransactions.mockReturnValue(of([{ ...activeRule, categoryId: null }]));
+    const uncategorizedFixture = TestBed.createComponent(Recurring);
+    uncategorizedFixture.detectChanges();
+    await uncategorizedFixture.whenStable();
+
+    const text = uncategorizedFixture.nativeElement.textContent as string;
+    const pill = Array.from(
+      uncategorizedFixture.nativeElement.querySelectorAll(
+        'article span',
+      ) as NodeListOf<HTMLElement>,
+    ).find((span) => span.textContent?.trim() === 'Uncategorized');
+
+    expect(text).toContain('Uncategorized');
+    expect(pill?.className).toContain('border-dashed');
+    expect(uncategorizedFixture.nativeElement.querySelector('article span[title]')).toBeNull();
+    uncategorizedFixture.destroy();
+  });
+
+  it('does not show a category badge for transfers', async () => {
+    getRecurringTransactions.mockReturnValue(
+      of([{ ...activeRule, type: 'Transfer', toAccountId: 'savings', categoryId: null }]),
+    );
+    const transferFixture = TestBed.createComponent(Recurring);
+    transferFixture.detectChanges();
+    await transferFixture.whenStable();
+
+    const text = transferFixture.nativeElement.textContent as string;
+    expect(text).toContain('Everyday Checking →');
+    expect(text).not.toContain('Uncategorized');
+    expect(transferFixture.nativeElement.querySelector('article span[title]')).toBeNull();
+    transferFixture.destroy();
   });
 
   it('pauses an active rule and reloads the list', () => {

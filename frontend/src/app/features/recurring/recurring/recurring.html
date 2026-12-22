@@ -79,22 +79,43 @@
                       {{ rule.description }}
                     </h3>
 
-                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
-                      @if (rule.toAccountId) {
-                        {{
-                          t('recurringTransactions.transferBetween', {
-                            from: accountName(rule.accountId),
-                            to: accountName(rule.toAccountId),
-                          })
-                        }}
-                      } @else {
-                        {{ accountName(rule.accountId) }}
+                    <div
+                      class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-600 dark:text-gray-300"
+                    >
+                      <span>
+                        @if (rule.toAccountId) {
+                          {{
+                            t('recurringTransactions.transferBetween', {
+                              from: accountName(rule.accountId),
+                              to: accountName(rule.toAccountId),
+                            })
+                          }}
+                        } @else {
+                          {{ accountName(rule.accountId) }}
+                        }
+                      </span>
+
+                      @if (canHaveCategory(rule)) {
+                        @if (categoryName(rule.categoryId); as category) {
+                          <span
+                            class="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-xs font-medium text-gray-700 dark:border-gray-600 dark:bg-gray-900/40 dark:text-gray-200"
+                            [attr.title]="categoryTitle(rule.categoryId)"
+                          >
+                            <span
+                              class="h-2 w-2 shrink-0 rounded-full"
+                              [style.background-color]="categoryColor(rule.categoryId)"
+                            ></span>
+                            <span class="truncate">{{ category }}</span>
+                          </span>
+                        } @else {
+                          <span
+                            class="inline-flex items-center rounded-full border border-dashed border-gray-300 px-2 py-0.5 text-xs font-medium text-gray-500 dark:border-gray-600 dark:text-gray-400"
+                          >
+                            {{ t('transactions.uncategorized') }}
+                          </span>
+                        }
                       }
-                      @if (categoryName(rule.categoryId); as category) {
-                        <span class="mx-1 text-gray-400">·</span>
-                        {{ category }}
-                      }
-                    </p>
+                    </div>
 
                     <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
                       {{ frequencyLabel(rule) }}
