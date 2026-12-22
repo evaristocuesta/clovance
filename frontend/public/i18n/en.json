@@ -224,6 +224,12 @@
     "topbar": {
       "toggleSidebar": "Toggle sidebar",
       "openUserMenu": "Open user menu"
+    },
+    "footer": {
+      "version": "Installed version {{version}}",
+      "description": "Free, self-hosted and licensed under Apache 2.0.",
+      "github": "Star on GitHub",
+      "updateAvailable": "New version {{version}} available"
     }
   },
   "categories": {

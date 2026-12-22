@@ -36,4 +36,5 @@ export type IconName =
   | 'info-circle'
   | 'repeat'
   | 'pause'
-  | 'play';
+  | 'play'
+  | 'github';

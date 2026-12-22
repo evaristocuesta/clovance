@@ -224,6 +224,12 @@
     "topbar": {
       "toggleSidebar": "Alternar barra lateral",
       "openUserMenu": "Abrir menú de usuario"
+    },
+    "footer": {
+      "version": "Versión instalada {{version}}",
+      "description": "Gratis, autoalojado y con licencia Apache 2.0.",
+      "github": "Danos una estrella",
+      "updateAvailable": "Nueva versión {{version}} disponible"
     }
   },
   "categories": {
